@@ -1,0 +1,343 @@
+[
+  {
+    "id": 1,
+    "title": "Backend Infrastructure & Core APIs Setup",
+    "status": "pending",
+    "details": "Implement the backend server using Node.js with Express or Python with FastAPI. Set up PostgreSQL database with tables for providers, appointments, leads, territories, and user data. Configure Redis for caching and soft holds. Implement OAuth 2.1 with PKCE for authentication, JWT token management, and API security middleware. Set up AWS S3 integration for document storage. Create base API endpoints structure with proper error handling, logging, and rate limiting. Configure environment variables and deployment settings.",
+    "priority": "high",
+    "subtasks": [
+      {
+        "id": 1,
+        "title": "Set up backend server framework and basic project structure",
+        "status": "pending",
+        "details": "Create new project directory, initialize package.json/requirements.txt, install core dependencies (Express/FastAPI, cors, helmet, dotenv), set up folder structure (routes, middleware, models, utils), configure TypeScript if using Node.js, create basic server entry point with health check endpoint, set up environment variable configuration with .env files for different environments",
+        "description": "Initialize the backend project with Node.js/Express or Python/FastAPI framework, configure basic project structure, dependencies, and environment setup",
+        "dependencies": [],
+        "testStrategy": "Unit tests for server initialization and health check endpoint"
+      },
+      {
+        "id": 2,
+        "title": "Configure PostgreSQL database schema and Redis caching",
+        "status": "pending",
+        "details": "Install database drivers (pg for Node.js or psycopg2 for Python), create database migration scripts for providers, appointments, leads, territories, and user tables with proper indexes and constraints, set up connection pooling, configure Redis client with connection settings, implement database connection middleware with error handling and reconnection logic, create seed data scripts for development",
+        "description": "Set up PostgreSQL database with required tables and establish Redis connection for caching and soft holds functionality",
+        "dependencies": [
+          1
+        ],
+        "testStrategy": "Database connection tests, schema validation tests, Redis connectivity tests, and migration rollback tests"
+      },
+      {
+        "id": 3,
+        "title": "Implement OAuth 2.1 authentication with PKCE and JWT token management",
+        "status": "pending",
+        "details": "Install authentication libraries (passport.js for Node.js or authlib for Python), implement OAuth 2.1 PKCE authorization flow with state parameter validation, create JWT token generation and validation middleware with refresh token rotation, implement user registration and login endpoints, set up password hashing with bcrypt, create session management with secure cookie handling, implement logout and token revocation endpoints",
+        "description": "Build complete authentication system with OAuth 2.1 PKCE flow, JWT token generation/validation, and user session management",
+        "dependencies": [
+          2
+        ],
+        "testStrategy": "Unit tests for token generation/validation, integration tests for complete OAuth flow, security tests for token expiration and refresh"
+      },
+      {
+        "id": 4,
+        "title": "Configure AWS S3 integration and API security middleware",
+        "status": "pending",
+        "details": "Install AWS SDK, configure S3 client with proper IAM credentials and bucket policies, implement file upload/download endpoints with multipart support, create security middleware stack including helmet for security headers, rate limiting with express-rate-limit or slowapi, request validation middleware, CORS configuration, API key validation for service-to-service calls, implement comprehensive logging middleware with structured logging format",
+        "description": "Set up AWS S3 client for document storage and implement comprehensive API security middleware including rate limiting and request validation",
+        "dependencies": [
+          3
+        ],
+        "testStrategy": "Integration tests for S3 operations, rate limiting tests, security header validation tests, and file upload/download tests"
+      },
+      {
+        "id": 5,
+        "title": "Create foundational API endpoints with error handling and MCP server structure",
+        "status": "pending",
+        "details": "Create base API routes for providers, appointments, leads, and territories with CRUD operations, implement centralized error handling middleware with proper HTTP status codes and error messages, set up API response formatting with consistent JSON structure, create API documentation with OpenAPI/Swagger, implement request/response logging, set up MCP server structure with protocol handlers, create API versioning strategy, configure deployment settings for production environment",
+        "description": "Build core API endpoint structure with proper error handling, response formatting, and establish MCP (Model Context Protocol) server foundation",
+        "dependencies": [
+          4
+        ],
+        "testStrategy": "Unit tests for all API endpoints, error handling tests, API documentation validation, and end-to-end integration tests with <200ms response time validation"
+      }
+    ],
+    "description": "Set up the backend infrastructure with Node.js/Express or Python/FastAPI, implement core database schema, and create the foundational MCP server with authentication and security layers.",
+    "dependencies": [],
+    "testStrategy": "Unit tests for API endpoints, authentication middleware, and database operations. Integration tests for OAuth flow and external service connections. Load testing for API response times (<200ms requirement)."
+  },
+  {
+    "id": 2,
+    "title": "External API Integrations & Provider Management",
+    "status": "pending",
+    "details": "Integrate Google Places API for provider discovery and ratings verification. Implement Google Calendar FreeBusy API integration for availability checking. Set up Stripe API for billing and payment processing with metered per-lead pricing. Create provider onboarding system with license/insurance upload to S3, compliance gating (≥4.0★ Google rating, ≥30 reviews), and nightly sync jobs. Implement territory management with ZIP-cluster definitions, provider caps (2-3 per trade/territory), waitlist logic, and fairness rotation. Add provider status tracking and probation system for ratings below 3.9★.",
+    "priority": "high",
+    "subtasks": [
+      {
+        "id": 1,
+        "title": "Google Places API Integration for Provider Discovery",
+        "status": "pending",
+        "details": "Set up Google Places API client with proper authentication and rate limiting. Implement search functionality for service providers by location and trade type. Create data models for storing provider information including ratings, review counts, and business details. Build automated sync jobs to refresh provider data and ratings. Include error handling for API failures and data validation.",
+        "description": "Integrate Google Places API to enable provider discovery, ratings verification, and review data collection for compliance checking.",
+        "dependencies": [],
+        "testStrategy": "Mock Google Places API responses for unit tests. Use Google Places API test environment for integration testing. Validate data parsing and error handling scenarios."
+      },
+      {
+        "id": 2,
+        "title": "Google Calendar FreeBusy API Integration",
+        "status": "pending",
+        "details": "Set up OAuth2 flow for provider calendar access. Implement FreeBusy API calls to check availability windows. Create availability checking service that queries multiple provider calendars simultaneously. Build calendar sync mechanism to update provider availability in real-time. Handle timezone conversions and calendar permission errors gracefully.",
+        "description": "Implement Google Calendar FreeBusy API integration to check provider availability and prevent double-booking.",
+        "dependencies": [
+          1
+        ],
+        "testStrategy": "Mock calendar API responses for different availability scenarios. Test OAuth flow with test Google accounts. Validate timezone handling and concurrent calendar queries."
+      },
+      {
+        "id": 3,
+        "title": "Stripe API Integration for Billing and Payment Processing",
+        "status": "pending",
+        "details": "Configure Stripe API with webhook endpoints for payment events. Implement metered billing system that tracks lead generation per provider. Create subscription management for provider accounts with usage-based pricing tiers. Set up payment method collection and processing. Build billing dashboard for providers to view charges and payment history. Include dispute handling and refund processing.",
+        "description": "Set up Stripe API for metered per-lead billing, payment processing, and subscription management for service providers.",
+        "dependencies": [],
+        "testStrategy": "Use Stripe test mode for all payment processing tests. Mock webhook events for billing scenarios. Test subscription lifecycle and metered usage calculations."
+      },
+      {
+        "id": 4,
+        "title": "Provider Onboarding and Compliance System",
+        "status": "pending",
+        "details": "Build onboarding workflow with license and insurance document upload to S3. Implement compliance gating system that checks Google ratings (≥4.0★) and review counts (≥30). Create automated verification pipeline that cross-references uploaded documents with business registration data. Build provider profile management with status tracking (active, pending, probation, suspended). Implement nightly sync jobs to update compliance status and ratings. Add notification system for compliance violations.",
+        "description": "Create comprehensive provider onboarding system with document upload, compliance checking, and automated vetting based on Google ratings and reviews.",
+        "dependencies": [
+          1,
+          3
+        ],
+        "testStrategy": "Mock document upload scenarios and S3 integration. Test compliance checking logic with various rating/review combinations. Validate automated sync job execution and error handling."
+      },
+      {
+        "id": 5,
+        "title": "Territory Management and Provider Assignment System",
+        "status": "pending",
+        "details": "Create ZIP-cluster mapping system for territory definitions. Implement provider capacity management (2-3 providers per trade/territory). Build waitlist system for territories at capacity with FIFO queue management. Create fairness rotation algorithm to distribute leads evenly among qualified providers. Implement territory assignment logic that considers provider location, trade specialization, and current workload. Add provider probation system for ratings below 3.9★ with automatic territory restrictions.",
+        "description": "Implement territory management with ZIP-cluster definitions, provider capacity limits, waitlist logic, and fair rotation algorithms.",
+        "dependencies": [
+          4
+        ],
+        "testStrategy": "Test territory assignment algorithms with various provider distributions. Validate waitlist management and rotation fairness. Test probation system triggers and territory restriction enforcement."
+      }
+    ],
+    "description": "Integrate with Google Places API, Google Calendar FreeBusy, and Stripe API. Implement provider vetting, compliance checking, and territory management systems.",
+    "dependencies": [
+      1
+    ],
+    "testStrategy": "Mock external API responses for unit tests. Integration tests with sandbox/test environments for Google and Stripe APIs. Automated tests for compliance checking logic and territory assignment algorithms."
+  },
+  {
+    "id": 3,
+    "title": "ChatGPT Integration & MCP Tools Implementation",
+    "status": "pending",
+    "details": "Create the four MCP tools: find_pros (returns top 2 vetted providers by category + ZIP with metadata), fetch_timeslots (shows available 30/60-min slots 7-14 days ahead), capture_lead (captures user contact, project summary, consent), and create_appointment (books appointment with primary/backup logic). Implement OpenAI GPT-4 API integration with proper prompt engineering for category parsing and ZIP extraction. Add backup provider workflow with SLA monitoring (15 min emergency/2 h standard) and auto-offer logic. Implement soft-hold system (30 min) with optimistic locking to prevent slot contention races.",
+    "priority": "high",
+    "subtasks": [
+      {
+        "id": 1,
+        "title": "Implement Core MCP Tools Infrastructure",
+        "status": "pending",
+        "details": "Build MCP tool base classes with standardized input/output schemas. Implement find_pros to query provider database by category and ZIP, returning top 2 vetted providers with metadata (ratings, specialties, availability). Create fetch_timeslots to retrieve available 30/60-minute slots 7-14 days ahead with timezone handling. Build capture_lead for user contact collection with validation and consent tracking. Implement create_appointment with primary/backup provider logic and conflict detection.",
+        "description": "Create the foundational MCP tools framework and implement the four core tools: find_pros, fetch_timeslots, capture_lead, and create_appointment with proper data validation and error handling.",
+        "dependencies": [],
+        "testStrategy": "Unit tests for each tool with various input scenarios including edge cases, invalid inputs, and boundary conditions. Mock database responses to test data transformation logic."
+      },
+      {
+        "id": 2,
+        "title": "Implement OpenAI GPT-4 API Integration",
+        "status": "pending",
+        "details": "Set up OpenAI API client with proper authentication and rate limiting. Design system prompts for category classification (mapping user requests to service categories) and location extraction (parsing ZIP codes from natural language). Implement conversation context management and message history tracking. Add fallback mechanisms for API failures and implement retry logic with exponential backoff. Create prompt templates for different conversation stages (initial inquiry, booking confirmation, etc.).",
+        "description": "Integrate OpenAI GPT-4 API with proper prompt engineering for natural language processing, category parsing, and ZIP code extraction from user messages.",
+        "dependencies": [
+          1
+        ],
+        "testStrategy": "Integration tests with OpenAI API using predefined test prompts covering various user input patterns. Test category parsing accuracy with sample conversations and validate ZIP extraction from different location formats."
+      },
+      {
+        "id": 3,
+        "title": "Build Soft-Hold System with Optimistic Locking",
+        "status": "pending",
+        "details": "Create slot reservation table with timestamp tracking and user session identification. Implement optimistic locking using version numbers or timestamps to handle concurrent booking attempts. Build automatic hold expiration cleanup process that runs every 5 minutes to release expired holds. Add hold extension mechanism for active booking sessions. Implement slot availability checking that respects both confirmed bookings and active holds. Create database indexes for efficient slot queries and hold management.",
+        "description": "Implement a 30-minute soft-hold system for appointment slots with optimistic locking to prevent race conditions and slot contention during the booking process.",
+        "dependencies": [
+          1
+        ],
+        "testStrategy": "Concurrent booking simulation tests to verify race condition prevention. Load testing with multiple simultaneous users attempting to book the same slots. Automated tests for hold expiration and cleanup processes."
+      },
+      {
+        "id": 4,
+        "title": "Implement Backup Provider Workflow with SLA Monitoring",
+        "status": "pending",
+        "details": "Build provider ranking algorithm considering availability, ratings, and response history. Implement SLA tracking system with timestamp logging for provider response times. Create automatic escalation workflow that offers backup providers when primary providers don't respond within SLA windows. Build notification system for provider alerts and user updates. Implement provider performance analytics dashboard for SLA compliance monitoring. Add configurable SLA thresholds and escalation rules based on appointment urgency levels.",
+        "description": "Create backup provider selection logic with SLA monitoring for emergency (15 min) and standard (2 hour) response times, including automatic offer escalation.",
+        "dependencies": [
+          1,
+          3
+        ],
+        "testStrategy": "End-to-end tests simulating provider non-response scenarios to verify backup provider activation. SLA monitoring tests with controlled delays to validate escalation timing. Performance tests to ensure backup provider selection completes within acceptable timeframes."
+      },
+      {
+        "id": 5,
+        "title": "Integrate Chat Interface with Complete Booking Flow",
+        "status": "pending",
+        "details": "Build conversation flow orchestrator that manages the booking process from initial inquiry to appointment confirmation. Implement real-time slot availability updates in chat interface with optimized database queries. Create user session management for maintaining booking context across multiple messages. Add conversation state machine to handle different booking stages (category selection, provider matching, slot selection, confirmation). Implement error recovery mechanisms for failed API calls or booking conflicts. Optimize database queries and implement caching strategies to achieve sub-500ms slot rendering performance.",
+        "description": "Connect the OpenAI GPT-4 integration with MCP tools to create a seamless chat-based booking experience, ensuring slot render latency under 500ms and complete end-to-end functionality.",
+        "dependencies": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "testStrategy": "End-to-end integration tests covering complete booking flows including backup provider scenarios. Performance tests to validate slot render latency requirements. User acceptance testing with realistic conversation patterns and booking scenarios."
+      }
+    ],
+    "description": "Implement the four core MCP tools (find_pros, fetch_timeslots, capture_lead, create_appointment) and integrate with OpenAI GPT-4 API for the chat interface.",
+    "dependencies": [
+      1,
+      2
+    ],
+    "testStrategy": "Unit tests for each MCP tool with various input scenarios. Integration tests with OpenAI API using test prompts. End-to-end tests for complete booking flow including backup provider scenarios. Performance tests to ensure slot render latency <500ms."
+  },
+  {
+    "id": 4,
+    "title": "Frontend Dashboard & Chat Widgets Development",
+    "status": "pending",
+    "details": "Develop the provider web dashboard using React + Next.js with TypeScript. Implement role-based access control (Owner/Admin, Dispatcher, Tech) with different permission levels. Create schedule management interface (day/week view, buffers, arrival windows, holds), leads pipeline (New, Held, Confirmed, Booked, Completed, Lost), analytics dashboard (CTR, booking rates, revenue/lead, dispute rate), and billing interface with Stripe integration. Build chat widgets (recommendations.html, scheduler.html) using CSS-in-JS or Tailwind with design tokens. Implement widget components with CSP sandboxing, widgetPrefersBorder, and widgetDomain=LocalFix.ai settings. Add mobile-responsive design with WCAG AA compliance.",
+    "priority": "medium",
+    "subtasks": [
+      {
+        "id": 1,
+        "title": "Setup Next.js Project with Authentication & Role-Based Access Control",
+        "status": "pending",
+        "details": "Create Next.js project with TypeScript template. Set up authentication using NextAuth.js or similar. Create user role enum (Owner/Admin, Dispatcher, Tech). Implement middleware for route protection based on roles. Create higher-order components or hooks for permission checking. Set up database schema for users and roles. Configure environment variables for authentication providers.",
+        "description": "Initialize the Next.js project with TypeScript, configure authentication system, and implement role-based access control for Owner/Admin, Dispatcher, and Tech roles with different permission levels.",
+        "dependencies": [],
+        "testStrategy": "Unit tests for authentication logic, role permission checks, and protected route middleware. Integration tests for login/logout flows."
+      },
+      {
+        "id": 2,
+        "title": "Develop Core Dashboard Layout and Navigation",
+        "status": "pending",
+        "details": "Create responsive layout components using CSS-in-JS or Tailwind CSS. Implement sidebar navigation with role-based menu items. Set up Next.js routing for dashboard pages. Add mobile hamburger menu and responsive breakpoints. Implement design tokens for consistent styling. Ensure WCAG AA compliance with proper semantic HTML, ARIA labels, and keyboard navigation support.",
+        "description": "Build the main dashboard layout with responsive navigation, sidebar menu, and routing structure that adapts to different user roles and screen sizes.",
+        "dependencies": [
+          1
+        ],
+        "testStrategy": "Visual regression tests for layout components. Accessibility testing with automated tools and manual keyboard navigation. Responsive design testing across different screen sizes."
+      },
+      {
+        "id": 3,
+        "title": "Build Schedule Management Interface",
+        "status": "pending",
+        "details": "Implement calendar components with day and week views using libraries like react-big-calendar or custom components. Add drag-and-drop functionality for appointment scheduling. Create forms for setting buffer times and arrival windows. Implement hold management with status tracking. Add real-time updates using WebSocket or polling. Ensure mobile-responsive design with touch-friendly interactions.",
+        "description": "Create the schedule management interface with day/week calendar views, buffer time settings, arrival windows configuration, and hold management functionality.",
+        "dependencies": [
+          2
+        ],
+        "testStrategy": "Component unit tests for calendar interactions. Integration tests for schedule CRUD operations. Mobile touch interaction testing."
+      },
+      {
+        "id": 4,
+        "title": "Implement Leads Pipeline and Analytics Dashboard",
+        "status": "pending",
+        "details": "Create Kanban-style pipeline interface with drag-and-drop status updates. Implement lead detail views and status change tracking. Build analytics dashboard with charts using libraries like Chart.js or Recharts. Create metrics calculations for CTR, booking rates, revenue/lead, and dispute rates. Add date range filters and export functionality. Implement real-time data updates and caching strategies.",
+        "description": "Build the leads pipeline interface with status management (New, Held, Confirmed, Booked, Completed, Lost) and create analytics dashboard showing CTR, booking rates, revenue per lead, and dispute rates.",
+        "dependencies": [
+          2
+        ],
+        "testStrategy": "Unit tests for pipeline logic and analytics calculations. Integration tests for data fetching and state management. Visual tests for chart components."
+      },
+      {
+        "id": 5,
+        "title": "Create Chat Widgets and Billing Interface",
+        "status": "pending",
+        "details": "Build standalone HTML widgets using CSS-in-JS or Tailwind with design tokens. Implement CSP sandboxing, widgetPrefersBorder, and widgetDomain=LocalFix.ai settings. Create widget components for recommendations and scheduling that work within ChatGPT interface. Develop billing interface with Stripe integration for payment processing, invoice management, and subscription handling. Ensure widgets are mobile-responsive and accessible. Add widget configuration and customization options.",
+        "description": "Develop the in-chat booking widgets (recommendations.html, scheduler.html) with CSP sandboxing and create the billing interface with Stripe integration for the dashboard.",
+        "dependencies": [
+          1,
+          2
+        ],
+        "testStrategy": "Widget integration tests in ChatGPT environment. Cross-browser compatibility testing for widgets. Stripe integration tests with test API keys. Billing flow end-to-end testing."
+      }
+    ],
+    "description": "Build the React/Next.js provider dashboard with role-based access and create the in-chat booking widgets for the ChatGPT interface.",
+    "dependencies": [
+      1,
+      2,
+      3
+    ],
+    "testStrategy": "Component unit tests with Jest and React Testing Library. Visual regression tests for UI components. Accessibility testing with automated tools and manual keyboard navigation tests. Cross-browser compatibility testing. Widget integration tests in ChatGPT environment."
+  },
+  {
+    "id": 5,
+    "title": "Notifications, Analytics & Production Deployment",
+    "status": "pending",
+    "details": "Implement notification system with ICS calendar links, email/SMS reminders (24h & 1h before appointments). Set up analytics tracking for key metrics (discovery precision/recall ≥90%/70%, card CTR ≥40%, booking success ≥85%). Implement comprehensive logging and monitoring with audit logs for all write operations, PII redaction/retention policies, and telemetry for tool calls, latencies, and errors. Set up CI/CD pipelines with GitHub Actions for automated testing and deployment. Configure production environment on AWS with auto-scaling, 99.9% uptime monitoring, and security hardening. Implement rate limiting, CSP headers, and other security measures. Add error handling and fallback scenarios for no-result cases.",
+    "priority": "medium",
+    "subtasks": [
+      {
+        "id": 1,
+        "title": "Implement Notification System with Calendar Integration",
+        "status": "pending",
+        "details": "Create notification service with email/SMS providers (SendGrid, Twilio). Implement ICS calendar file generation with appointment details. Build template system for personalized messages. Set up scheduled job system for reminder delivery at 24h and 1h intervals. Include delivery status tracking and retry mechanisms for failed notifications.",
+        "description": "Build a comprehensive notification system that sends email and SMS reminders for appointments with ICS calendar file attachments. Include 24-hour and 1-hour reminder scheduling with proper template management and delivery tracking.",
+        "dependencies": [],
+        "testStrategy": "Integration tests for email/SMS delivery, ICS file validation, template rendering tests, and notification scheduling accuracy tests"
+      },
+      {
+        "id": 2,
+        "title": "Set Up Analytics Tracking and Metrics Collection",
+        "status": "pending",
+        "details": "Integrate analytics service (Google Analytics, Mixpanel, or custom solution). Implement event tracking for user interactions, search queries, card clicks, and booking completions. Create metrics calculation engine for precision/recall (≥90%/70%), CTR (≥40%), and booking success (≥85%). Build real-time dashboards with visualization and set up automated alerts for metric thresholds.",
+        "description": "Implement comprehensive analytics system to track key performance metrics including discovery precision/recall rates, card click-through rates, and booking success rates with real-time dashboards and alerting.",
+        "dependencies": [],
+        "testStrategy": "Analytics data validation tests, metric calculation accuracy tests, dashboard functionality tests, and alert trigger validation"
+      },
+      {
+        "id": 3,
+        "title": "Implement Comprehensive Logging and Monitoring System",
+        "status": "pending",
+        "details": "Set up structured logging with audit logs for all write operations. Implement PII redaction and data retention policies. Create telemetry system for tool call tracking, latency monitoring, and error reporting. Integrate with monitoring platforms (DataDog, New Relic, or CloudWatch). Set up log aggregation, search capabilities, and automated alerting for critical issues.",
+        "description": "Build robust logging infrastructure with audit trails, PII protection, and comprehensive monitoring for system health, performance metrics, and error tracking across all application components.",
+        "dependencies": [],
+        "testStrategy": "Log format validation, PII redaction verification, monitoring alert tests, and telemetry data accuracy validation"
+      },
+      {
+        "id": 4,
+        "title": "Configure CI/CD Pipeline and Security Hardening",
+        "status": "pending",
+        "details": "Create GitHub Actions workflows for automated testing, building, and deployment. Implement security measures: rate limiting middleware, Content Security Policy headers, HTTPS enforcement, input validation, and authentication hardening. Set up environment-specific configurations and secrets management. Include automated security scanning and dependency vulnerability checks in pipeline.",
+        "description": "Establish automated CI/CD pipeline with GitHub Actions for testing and deployment, implement comprehensive security measures including rate limiting, CSP headers, and security hardening configurations.",
+        "dependencies": [
+          1,
+          2,
+          3
+        ],
+        "testStrategy": "CI/CD pipeline validation, security penetration testing, rate limiting tests, and automated security scan verification"
+      },
+      {
+        "id": 5,
+        "title": "Deploy to Production with Auto-scaling and Monitoring",
+        "status": "pending",
+        "details": "Configure AWS production infrastructure with auto-scaling groups, load balancers, and multi-AZ deployment. Set up 99.9% uptime monitoring with health checks and automated recovery. Implement error handling for no-result scenarios and system failures. Configure backup and disaster recovery procedures. Set up production monitoring dashboards and alerting systems.",
+        "description": "Deploy the complete system to AWS production environment with auto-scaling configuration, 99.9% uptime monitoring, error handling, and comprehensive fallback scenarios for edge cases and failures.",
+        "dependencies": [
+          4
+        ],
+        "testStrategy": "Load testing for production readiness, end-to-end production smoke tests, auto-scaling validation, monitoring and alerting verification, and disaster recovery testing"
+      }
+    ],
+    "description": "Implement notification system, analytics tracking, monitoring, and deploy the complete system to production with proper observability and security measures.",
+    "dependencies": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "testStrategy": "Integration tests for notification delivery. Analytics data validation tests. Load testing for production readiness. Security penetration testing. End-to-end production smoke tests. Monitoring and alerting validation."
+  }
+]

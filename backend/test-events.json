@@ -1,0 +1,153 @@
+{
+  "description": "Sample event payloads for testing the event ingestion API",
+  "endpoint": "POST http://localhost:3000/api/v1/ingest/events",
+  "events": {
+    "lead_submitted": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440000",
+      "event_type": "lead_submitted",
+      "event_timestamp": "2025-01-15T10:30:00.000Z",
+      "source_system": "api",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "user_name": "John Smith",
+        "user_email": "john.smith@example.com",
+        "user_phone": "+15551234567",
+        "category": "plumbing",
+        "zip": "94102",
+        "project_summary": "Need emergency plumbing repair for leaking pipe in kitchen",
+        "utm_source": "google",
+        "utm_medium": "cpc",
+        "utm_campaign": "plumbing-emergency-2025",
+        "utm_term": "emergency plumber",
+        "utm_content": "ad-variant-a",
+        "referrer": "https://www.google.com",
+        "landing_page": "https://localfix.ai/plumbing",
+        "device_type": "mobile",
+        "browser": "Chrome 120",
+        "ip_address": "192.168.1.100"
+      }
+    },
+    "lead_qualified": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440002",
+      "event_type": "lead_qualified",
+      "event_timestamp": "2025-01-15T10:31:00.000Z",
+      "source_system": "worker",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "is_qualified": true,
+        "qualification_timestamp": "2025-01-15T10:31:00.000Z",
+        "is_spam": false,
+        "spam_score": 0.05,
+        "spam_reason": null,
+        "geo_validated": true,
+        "geo_validation_message": "Service available in ZIP code 94102",
+        "service_validated": true,
+        "service_validation_message": "Plumbing services available",
+        "lead_score": 85,
+        "lead_priority": "high"
+      }
+    },
+    "contact_attempt": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440003",
+      "event_type": "contact_attempt",
+      "event_timestamp": "2025-01-15T10:35:00.000Z",
+      "source_system": "api",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "provider_id": "750e8400-e29b-41d4-a716-446655440010",
+        "contact_method": "phone",
+        "contact_timestamp": "2025-01-15T10:35:00.000Z",
+        "contact_status": "connected",
+        "contact_duration_seconds": 180,
+        "is_first_contact": true,
+        "time_since_lead_submitted_minutes": 5,
+        "lead_responded": true,
+        "response_timestamp": "2025-01-15T10:35:30.000Z",
+        "response_method": "phone",
+        "notes": "Customer interested in scheduling appointment for tomorrow"
+      }
+    },
+    "appointment_booked": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440004",
+      "event_type": "appointment_booked",
+      "event_timestamp": "2025-01-15T10:40:00.000Z",
+      "source_system": "api",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "appointment_id": "850e8400-e29b-41d4-a716-446655440020",
+        "provider_id": "750e8400-e29b-41d4-a716-446655440010",
+        "start_time": "2025-01-16T09:00:00.000Z",
+        "end_time": "2025-01-16T11:00:00.000Z",
+        "visit_type": "OnSite",
+        "booked_timestamp": "2025-01-15T10:40:00.000Z",
+        "estimated_value": 250.00
+      }
+    },
+    "job_won": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440005",
+      "event_type": "job_won",
+      "event_timestamp": "2025-01-16T11:30:00.000Z",
+      "source_system": "api",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "job_id": "950e8400-e29b-41d4-a716-446655440030",
+        "appointment_id": "850e8400-e29b-41d4-a716-446655440020",
+        "provider_id": "750e8400-e29b-41d4-a716-446655440010",
+        "job_type": "emergency",
+        "won_timestamp": "2025-01-16T11:30:00.000Z",
+        "estimated_value": 250.00,
+        "actual_value": 285.00,
+        "deposit_amount": 100.00,
+        "customer_rating": 5,
+        "customer_feedback": "Excellent service! Fixed the leak quickly and professionally."
+      }
+    }
+  },
+  "validation_tests": {
+    "missing_event_type": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440006",
+      "event_timestamp": "2025-01-15T10:30:00.000Z",
+      "data": {}
+    },
+    "invalid_event_type": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440007",
+      "event_type": "invalid_event",
+      "event_timestamp": "2025-01-15T10:30:00.000Z",
+      "data": {}
+    },
+    "missing_required_field": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440008",
+      "event_type": "lead_submitted",
+      "event_timestamp": "2025-01-15T10:30:00.000Z",
+      "data": {
+        "user_name": "John Smith",
+        "zip": "94102"
+      }
+    },
+    "invalid_email": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440009",
+      "event_type": "lead_submitted",
+      "event_timestamp": "2025-01-15T10:30:00.000Z",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440002",
+        "user_email": "not-an-email",
+        "category": "plumbing",
+        "zip": "94102"
+      }
+    },
+    "invalid_appointment_times": {
+      "event_id": "550e8400-e29b-41d4-a716-446655440010",
+      "event_type": "appointment_booked",
+      "event_timestamp": "2025-01-15T10:40:00.000Z",
+      "data": {
+        "lead_id": "650e8400-e29b-41d4-a716-446655440001",
+        "appointment_id": "850e8400-e29b-41d4-a716-446655440021",
+        "provider_id": "750e8400-e29b-41d4-a716-446655440010",
+        "start_time": "2025-01-16T11:00:00.000Z",
+        "end_time": "2025-01-16T09:00:00.000Z",
+        "visit_type": "OnSite",
+        "booked_timestamp": "2025-01-15T10:40:00.000Z"
+      }
+    }
+  }
+}
