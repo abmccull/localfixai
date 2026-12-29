@@ -2,6 +2,10 @@
 
 A comprehensive Model Context Protocol (MCP) server implementation for LocalFix.ai, enabling ChatGPT integration for finding, comparing, and booking local service professionals.
 
+## Plank & Go MCP package
+
+A separate mock-backed MCP server for Plank & Go flooring estimates and in-home measure booking lives in [`packages/plankandgo-mcp`](packages/plankandgo-mcp). It is intended for local Claude/Cursor clients and does not call production Plank & Go APIs.
+
 ## Overview
 
 LocalFix.ai connects consumers with vetted local professionals (plumbing, roofing, electrical, HVAC, flooring) through a ChatGPT-powered interface. This server implements four core MCP tools that enable seamless discovery, scheduling, and booking workflows.
