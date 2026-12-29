@@ -151,7 +151,7 @@ const generateSparklineData = (
 
 const getAccountId = (): string | null => {
   const user = authService.getStoredUser();
-  return user?.providerOrgId || null;
+  return user?.providerOrgId || user?.provider_org_id || null;
 };
 
 // Analytics Service
@@ -164,7 +164,7 @@ export class AnalyticsService {
     }
 
     try {
-      const response = await apiService.get<BackendScorecardResponse>('/v1/analytics/scorecard', {
+      const response = await apiService.get<BackendScorecardResponse>('/analytics/scorecard', {
         params: {
           account_id: accountId,
           from_date: dateRange.startDate,
@@ -239,7 +239,7 @@ export class AnalyticsService {
     }
 
     try {
-      const response = await apiService.get<BackendFunnelResponse>('/v1/analytics/funnel', {
+      const response = await apiService.get<BackendFunnelResponse>('/analytics/funnel', {
         params: {
           account_id: accountId,
           from_date: dateRange.startDate,
@@ -287,7 +287,7 @@ export class AnalyticsService {
     }
 
     try {
-      const response = await apiService.get<BackendSourceResponse>('/v1/analytics/sources', {
+      const response = await apiService.get<BackendSourceResponse>('/analytics/sources', {
         params: {
           account_id: accountId,
           from_date: dateRange.startDate,
@@ -302,7 +302,7 @@ export class AnalyticsService {
         leads: Math.round(source.revenue / 100), // Mock calculation - TODO: Get actual lead count from backend
         conversions: source.jobs_won,
         revenue: source.revenue,
-        conversionRate: source.jobs_won > 0 ? (source.revenue / source.cpbj) : 0,
+        conversionRate: source.jobs_won > 0 ? source.revenue / source.cpbj : 0,
         sparklineData: generateSparklineData(30, 0, Math.round(source.revenue / 30)),
       }));
     } catch (error) {
@@ -321,14 +321,14 @@ export class AnalyticsService {
     try {
       // Fetch scorecard and funnel data to compute operational metrics
       const [scorecardResponse, funnelResponse] = await Promise.all([
-        apiService.get<BackendScorecardResponse>('/v1/analytics/scorecard', {
+        apiService.get<BackendScorecardResponse>('/analytics/scorecard', {
           params: {
             account_id: accountId,
             from_date: dateRange.startDate,
             to_date: dateRange.endDate,
           },
         }),
-        apiService.get<BackendFunnelResponse>('/v1/analytics/funnel', {
+        apiService.get<BackendFunnelResponse>('/analytics/funnel', {
           params: {
             account_id: accountId,
             from_date: dateRange.startDate,
@@ -341,9 +341,10 @@ export class AnalyticsService {
       const funnel = funnelResponse.data.data;
 
       // Calculate qualification rate
-      const qualificationRate = funnel.qualified_leads > 0
-        ? (funnel.qualified_leads / (funnel.qualified_leads * 1.2)) * 100 // Mock denominator
-        : 0;
+      const qualificationRate =
+        funnel.qualified_leads > 0
+          ? (funnel.qualified_leads / (funnel.qualified_leads * 1.2)) * 100 // Mock denominator
+          : 0;
 
       return [
         {
@@ -358,7 +359,12 @@ export class AnalyticsService {
           metric: 'Contact Rate',
           value: formatPercentage(scorecard.contact_rate),
           target: '>70%',
-          status: scorecard.contact_rate > 70 ? 'good' : scorecard.contact_rate > 50 ? 'warning' : 'danger',
+          status:
+            scorecard.contact_rate > 70
+              ? 'good'
+              : scorecard.contact_rate > 50
+                ? 'warning'
+                : 'danger',
         },
         {
           id: 'qualification-rate',
@@ -379,7 +385,12 @@ export class AnalyticsService {
           metric: 'Lead to Booked %',
           value: formatPercentage(scorecard.lead_to_booked_pct),
           target: '>30%',
-          status: scorecard.lead_to_booked_pct > 30 ? 'good' : scorecard.lead_to_booked_pct > 20 ? 'warning' : 'danger',
+          status:
+            scorecard.lead_to_booked_pct > 30
+              ? 'good'
+              : scorecard.lead_to_booked_pct > 20
+                ? 'warning'
+                : 'danger',
         },
         {
           id: 'cpbj',
@@ -403,7 +414,7 @@ export class AnalyticsService {
     }
 
     try {
-      const response = await apiService.get<BackendExceptionResponse>('/v1/analytics/exceptions', {
+      const response = await apiService.get<BackendExceptionResponse>('/analytics/exceptions', {
         params: {
           account_id: accountId,
         },
@@ -411,7 +422,12 @@ export class AnalyticsService {
 
       // Transform backend data to frontend format
       return response.data.data.map((exc, index) => {
-        const type = exc.severity === 'critical' ? 'error' as const : exc.severity === 'high' ? 'warning' as const : 'info' as const;
+        const type =
+          exc.severity === 'critical'
+            ? ('error' as const)
+            : exc.severity === 'high'
+              ? ('warning' as const)
+              : ('info' as const);
 
         return {
           id: `exc-${index}`,

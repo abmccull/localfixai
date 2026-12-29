@@ -50,7 +50,7 @@ export const useUpdateAppointment = () => {
       }
       showToast(error.message || 'Failed to update appointment', 'error');
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       showToast('Appointment updated successfully', 'success');
@@ -82,7 +82,7 @@ export const useUpdateAppointmentStatus = () => {
       }
       showToast(error.message || 'Failed to update status', 'error');
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       showToast('Status updated successfully', 'success');
@@ -96,7 +96,7 @@ export const useConfirmAppointment = () => {
 
   return useMutation({
     mutationFn: (id: string) => appointmentsApi.confirm(id),
-    onSuccess: (data, id) => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
@@ -115,7 +115,7 @@ export const useCancelAppointment = () => {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       appointmentsApi.cancel(id, reason),
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       showToast('Appointment cancelled', 'info');
@@ -132,7 +132,7 @@ export const useCompleteAppointment = () => {
 
   return useMutation({
     mutationFn: (id: string) => appointmentsApi.complete(id),
-    onSuccess: (data, id) => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
@@ -151,7 +151,7 @@ export const useAssignTechnician = () => {
   return useMutation({
     mutationFn: ({ id, techId }: { id: string; techId: string }) =>
       appointmentsApi.assignTechnician(id, techId),
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointment', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       showToast('Technician assigned successfully', 'success');

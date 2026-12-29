@@ -1,20 +1,53 @@
 // Core domain types for LocalFix.ai
+// Application-layer types use camelCase to match repositories, services, and tests.
+
+export {
+  AppError,
+  ValidationError,
+  NotFoundError,
+  UnauthorizedError,
+  ForbiddenError,
+  ConflictError,
+  RateLimitError,
+  ExternalServiceError,
+  DatabaseError,
+} from '../utils/errors';
+
+export class LocalFixError extends Error {
+  public statusCode: number;
+  public code: string;
+  public details?: unknown;
+
+  constructor(
+    message: string,
+    statusCode: number = 500,
+    code: string = 'INTERNAL_ERROR',
+    details?: unknown
+  ) {
+    super(message);
+    this.name = 'LocalFixError';
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
 
 export interface ProviderOrg {
   id: string;
   name: string;
   categories: string[];
-  service_areas: string[];
+  serviceAreas: string[];
   licenses: License[];
   insurance: Insurance[];
-  google_data: GoogleData;
+  googleData: GoogleData;
   availability: AvailabilityConfig;
   capacity: CapacityConfig;
   billing: BillingConfig;
-  notify_settings: NotificationSettings;
-  status: ProviderStatus;
-  created_at: Date;
-  updated_at: Date;
+  notifySettings: NotificationSettings;
+  status?: ProviderStatus;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export enum ProviderStatus {
@@ -22,7 +55,7 @@ export enum ProviderStatus {
   PENDING = 'pending',
   PROBATION = 'probation',
   SUSPENDED = 'suspended',
-  WAITLISTED = 'waitlisted'
+  WAITLISTED = 'waitlisted',
 }
 
 export interface License {
@@ -35,38 +68,57 @@ export interface License {
 
 export interface Insurance {
   provider: string;
-  policy_number: string;
-  type: string; // 'general_liability' | 'workers_comp'
+  policyNumber?: string;
+  policy_number?: string;
+  type: string;
   expiry: Date;
-  coverage_amount: number;
+  coverageAmount?: number;
+  coverage_amount?: number;
   verified: boolean;
 }
 
 export interface GoogleData {
-  place_id: string;
+  placeId?: string;
+  place_id?: string;
   rating: number;
-  review_count: number;
-  last_sync: Date;
-  snippets: string[];
-  address: string;
-  phone: string;
+  reviewCount?: number;
+  review_count?: number;
+  lastSync?: Date;
+  last_sync?: Date;
+  snippets?: string[];
+  address?: string;
+  phone?: string;
 }
 
 export interface AvailabilityConfig {
   integration: 'google_calendar' | 'manual';
-  resource_id?: string; // Google Calendar ID
-  time_zone: string;
+  resourceId?: string;
+  resource_id?: string;
+  timeZone: string;
+  time_zone?: string;
+  refreshToken?: string;
   refresh_token?: string;
+  accessToken?: string;
   access_token?: string;
+  tokenExpiry?: Date;
   token_expiry?: Date;
 }
 
 export interface CapacityConfig {
-  slot_length_mins: number; // 30 or 60
-  max_daily_estimates: number;
-  travel_buffer_mins: number;
-  setup_buffer_mins: number;
-  working_hours: WorkingHours;
+  slotLengthMins: number | number[];
+  slot_length_mins?: number;
+  maxDailyEstimates: number;
+  max_daily_estimates?: number;
+  travelBufferMins?: number;
+  travel_buffer_mins?: number;
+  setupBufferMins?: number;
+  setup_buffer_mins?: number;
+  buffers?: {
+    beforeMins?: number;
+    afterMins?: number;
+  };
+  workingHours?: WorkingHours;
+  working_hours?: WorkingHours;
 }
 
 export interface WorkingHours {
@@ -80,7 +132,7 @@ export interface WorkingHours {
 }
 
 export interface DaySchedule {
-  start: string; // HH:mm format
+  start: string;
   end: string;
   breaks?: TimeRange[];
 }
@@ -91,22 +143,32 @@ export interface TimeRange {
 }
 
 export interface BillingConfig {
-  stripe_customer_id: string;
+  stripeCustomerId?: string;
+  stripe_customer_id?: string;
+  stripeSubscriptionId?: string;
   stripe_subscription_id?: string;
-  plan: 'standard' | 'premium';
-  lead_fee: number;
-  emergency_uplift: number;
+  plan: string;
+  leadFee?: number;
+  lead_fee?: number;
+  emergencyUplift?: number;
+  emergency_uplift?: number;
+  paymentMethodId?: string;
   payment_method_id?: string;
-  billing_status: 'active' | 'past_due' | 'suspended';
+  billingStatus?: 'active' | 'past_due' | 'suspended';
+  billing_status?: 'active' | 'past_due' | 'suspended';
 }
 
 export interface NotificationSettings {
   email: string;
   sms?: string;
+  webhookUrl?: string;
   webhook_url?: string;
-  email_enabled: boolean;
-  sms_enabled: boolean;
-  webhook_enabled: boolean;
+  emailEnabled?: boolean;
+  email_enabled?: boolean;
+  smsEnabled?: boolean;
+  sms_enabled?: boolean;
+  webhookEnabled?: boolean;
+  webhook_enabled?: boolean;
 }
 
 export interface Territory {
@@ -114,30 +176,36 @@ export interface Territory {
   name: string;
   zips: string[];
   category: string;
-  max_providers: number;
-  active_provider_ids: string[];
-  waitlist_provider_ids: string[];
-  created_at: Date;
-  updated_at: Date;
+  maxProviders?: number;
+  max_providers?: number;
+  activeProviderIds?: string[];
+  active_provider_ids?: string[];
+  waitlistProviderIds?: string[];
+  waitlist_provider_ids?: string[];
+  createdAt?: Date;
+  created_at?: Date;
+  updatedAt?: Date;
+  updated_at?: Date;
 }
 
 export interface Lead {
   id: string;
-  user_name?: string;
-  user_email?: string;
-  user_phone?: string;
+  userName?: string;
+  userEmail?: string;
+  userPhone?: string;
   category: string;
   zip: string;
-  project_summary?: string;
-  selected_provider: string;
-  consent_at?: Date;
-  status: LeadStatus;
-  territory_id: string;
-  dispute_status?: DisputeStatus;
-  dispute_reason?: string;
-  invoice_line_id?: string;
-  created_at: Date;
-  updated_at: Date;
+  projectSummary?: string;
+  selectedProvider: string;
+  consentAt?: Date;
+  status: LeadStatus | string;
+  territoryId: string;
+  disputeStatus?: DisputeStatus;
+  disputeReason?: string;
+  invoiceLineId?: string;
+  softHoldExpiry?: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export enum LeadStatus {
@@ -146,69 +214,176 @@ export enum LeadStatus {
   HELD_B = 'HeldB',
   BOOKED = 'Booked',
   COMPLETED = 'Completed',
-  LOST = 'Lost'
+  LOST = 'Lost',
 }
 
 export enum DisputeStatus {
   NONE = 'none',
   DISPUTED = 'disputed',
   RESOLVED = 'resolved',
-  CREDITED = 'credited'
+  CREDITED = 'credited',
 }
 
 export interface Appointment {
   id: string;
-  lead_id: string;
-  provider_id: string;
-  start_time: Date;
-  end_time: Date;
-  visit_type: 'OnSite' | 'Virtual';
+  leadId: string;
+  providerId: string;
+  startTime: Date;
+  endTime: Date;
+  visitType: 'OnSite' | 'Virtual';
   address?: string;
-  ics_url?: string;
-  status: AppointmentStatus;
-  source_selection: 'primary' | 'backup';
-  google_calendar_event_id?: string;
-  created_at: Date;
-  updated_at: Date;
+  icsUrl?: string;
+  status: AppointmentStatus | string;
+  sourceSelection: 'primary' | 'backup';
+  googleCalendarEventId?: string;
+  slaDeadline?: Date;
+  confirmedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export enum AppointmentStatus {
   PENDING = 'Pending',
   CONFIRMED = 'Confirmed',
   CANCELLED = 'Cancelled',
-  COMPLETED = 'Completed'
+  COMPLETED = 'Completed',
 }
 
 export interface TimeSlot {
-  start: Date;
-  end: Date;
+  slotId?: string;
+  start?: Date;
+  end?: Date;
+  startTime?: string;
+  endTime?: string;
+  durationMins?: number;
   available: boolean;
-  provider_id: string;
+  providerId?: string;
+  provider_id?: string;
+}
+
+export interface ProviderCard {
+  providerId: string;
+  name: string;
+  rating: number;
+  reviewCount: number;
+  snippet?: string;
+  serviceAreas: string[];
+  licenses: Array<{ type: string; state: string }>;
+  insuranceBadges: string[];
+  categories: string[];
+}
+
+export interface CachedSlot {
+  slotId: string;
+  providerId: string;
+  startTime: string;
+  endTime: string;
+  holdExpiry?: string;
+  holdLeadId?: string;
+}
+
+export interface ProviderEligibilityCache {
+  providerId: string;
+  eligible: boolean;
+  reason?: string;
+  cachedAt: number;
+  ttl: number;
+}
+
+export interface FindProsInput {
+  category: string;
+  zip: string;
+}
+
+export interface FindProsOutput {
+  providers: ProviderCard[];
+  matchedCategory: string;
+  territory?: string;
+}
+
+export interface FetchTimeslotsInput {
+  providerId: string;
+  startDate: string;
+  days: number;
+  visitType: 'OnSite' | 'Virtual';
+  zip: string;
+}
+
+export interface FetchTimeslotsOutput {
+  providerId: string;
+  providerName: string;
+  slots: TimeSlot[];
+  timeZone: string;
+}
+
+export interface CaptureLeadInput {
+  userName: string;
+  userEmail: string;
+  userPhone: string;
+  category: string;
+  zip: string;
+  projectSummary?: string;
+  consent: boolean;
+  selectedProviderId: string;
+}
+
+export interface CaptureLeadOutput {
+  leadId: string;
+  status: string;
+  softHoldExpiry: string;
+  providerName: string;
+  message: string;
+}
+
+export interface CreateAppointmentInput {
+  leadId: string;
+  slotId: string;
+  visitType: 'OnSite' | 'Virtual';
+  address?: string;
+  sourceSelection: 'primary' | 'backup';
+}
+
+export interface CreateAppointmentOutput {
+  appointmentId: string;
+  confirmationDetails: {
+    providerName: string;
+    startTime: string;
+    endTime: string;
+    visitType: 'OnSite' | 'Virtual';
+    address?: string;
+    slaDeadline: string;
+  };
+  icsUrl: string;
+  message: string;
+  backupOffered: boolean;
 }
 
 export interface ProviderSearchParams {
   category: string;
   zip: string;
-  visit_type?: 'OnSite' | 'Virtual';
+  visitType?: 'OnSite' | 'Virtual';
   urgency?: 'emergency' | 'standard';
 }
 
 export interface ProviderSearchResult {
   provider: ProviderOrg;
   score: number;
-  distance_miles?: number;
+  distanceMiles?: number;
 }
 
 export interface FreeBusyRequest {
-  provider_ids: string[];
-  start_date: Date;
-  end_date: Date;
-  time_zone: string;
+  providerIds?: string[];
+  startDate?: Date;
+  endDate?: Date;
+  timeZone?: string;
+  timeMin?: string;
+  timeMax?: string;
+  items?: Array<{ id: string }>;
 }
 
 export interface FreeBusyResponse {
-  provider_id: string;
-  busy_periods: TimeRange[];
+  providerId?: string;
+  busyPeriods?: TimeRange[];
   error?: string;
 }
 
@@ -216,8 +391,8 @@ export interface EmailTemplate {
   id: string;
   name: string;
   subject: string;
-  html_body: string;
-  text_body: string;
+  htmlBody: string;
+  textBody: string;
   variables: string[];
 }
 
@@ -232,46 +407,46 @@ export interface NotificationJob {
   id: string;
   type: 'email' | 'sms';
   recipient: string;
-  template_id: string;
-  data: Record<string, any>;
-  scheduled_for: Date;
+  templateId: string;
+  data: Record<string, unknown>;
+  scheduledFor: Date;
   status: 'pending' | 'sent' | 'failed';
   attempts: number;
-  last_error?: string;
-  created_at: Date;
+  lastError?: string;
+  createdAt: Date;
 }
 
 export interface StripeWebhookEvent {
   id: string;
   type: string;
-  data: any;
+  data: unknown;
   created: number;
 }
 
 export interface BillingMetrics {
-  period_start: Date;
-  period_end: Date;
-  total_leads: number;
-  billable_leads: number;
-  credited_leads: number;
-  total_amount: number;
+  periodStart: Date;
+  periodEnd: Date;
+  totalLeads: number;
+  billableLeads: number;
+  creditedLeads: number;
+  totalAmount: number;
   status: 'draft' | 'open' | 'paid' | 'void';
 }
 
 export interface ComplianceCheck {
-  provider_id: string;
-  check_type: 'license' | 'insurance' | 'rating' | 'reviews';
+  providerId: string;
+  checkType: 'license' | 'insurance' | 'rating' | 'reviews';
   passed: boolean;
   details: string;
-  checked_at: Date;
+  checkedAt: Date;
 }
 
 export interface S3UploadParams {
   file: Buffer;
   filename: string;
-  content_type: string;
-  provider_id: string;
-  document_type: 'license' | 'insurance' | 'logo';
+  contentType: string;
+  providerId: string;
+  documentType: 'license' | 'insurance' | 'logo';
 }
 
 export interface S3UploadResult {

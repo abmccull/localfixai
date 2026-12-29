@@ -6,16 +6,20 @@ export const authService = {
     const response = await apiService.post<any>('/auth/login', credentials);
     // Backend returns { user, token, refreshToken } but frontend expects { user, accessToken, expiresAt }
     const { user, token, refreshToken } = response.data;
+    const normalizedUser = {
+      ...user,
+      providerOrgId: user.providerOrgId || user.provider_org_id,
+    };
 
     if (token) {
       localStorage.setItem('accessToken', token);
       localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('user', JSON.stringify(normalizedUser));
     }
 
     // Return in the format the frontend expects
     return {
-      user,
+      user: normalizedUser,
       accessToken: token,
       expiresAt: Date.now() + 15 * 60 * 1000, // 15 minutes from now
     };
@@ -35,7 +39,12 @@ export const authService = {
   async getCurrentUser(): Promise<User | null> {
     try {
       const response = await apiService.get<User>('/auth/me');
-      return response.data;
+      const user = response.data;
+      if (!user) return null;
+      return {
+        ...user,
+        providerOrgId: user.providerOrgId || user.provider_org_id,
+      };
     } catch {
       return null;
     }

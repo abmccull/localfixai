@@ -1,4 +1,4 @@
-import { Client, PlaceInputType } from '@google/maps';
+import { Client } from '@google/maps';
 import config from '../../config';
 import logger from '../../utils/logger';
 import { GoogleData } from '../../types';
@@ -164,6 +164,9 @@ export class GooglePlacesService {
           }
 
           const place = response.data.result;
+          if (!place) {
+            throw new ExternalServiceError('GooglePlaces', 'Place details response was empty');
+          }
           logger.info({
             ...logContext,
             msg: 'Place details fetched',

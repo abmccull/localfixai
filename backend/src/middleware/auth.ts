@@ -5,22 +5,27 @@ import { UnauthorizedError, ForbiddenError } from '../utils/errors';
 import logger from '../utils/logger';
 import '../types/express-augmentation';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key';
+function requireSecret(name: 'JWT_SECRET' | 'JWT_REFRESH_SECRET'): string {
+  const value = process.env[name];
+  if (!value || value.length < 32) {
+    throw new Error(`${name} must be set and at least 32 characters`);
+  }
+  return value;
+}
 
 export function generateToken(payload: JWTPayload): string {
   const expiresIn = process.env.JWT_EXPIRES_IN || '15m';
-  return jwt.sign(payload, JWT_SECRET, { expiresIn } as jwt.SignOptions);
+  return jwt.sign(payload, requireSecret('JWT_SECRET'), { expiresIn } as jwt.SignOptions);
 }
 
 export function generateRefreshToken(payload: JWTPayload): string {
-  const refreshSecret = process.env.JWT_REFRESH_SECRET || 'your_refresh_secret_key';
   const expiresIn = process.env.JWT_REFRESH_EXPIRES_IN || '7d';
-  return jwt.sign(payload, refreshSecret, { expiresIn } as jwt.SignOptions);
+  return jwt.sign(payload, requireSecret('JWT_REFRESH_SECRET'), { expiresIn } as jwt.SignOptions);
 }
 
 export function verifyToken(token: string): JWTPayload {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    return jwt.verify(token, requireSecret('JWT_SECRET')) as JWTPayload;
   } catch (error) {
     logger.warn('Token verification failed', { error });
     throw new UnauthorizedError('Invalid or expired token');
@@ -29,8 +34,7 @@ export function verifyToken(token: string): JWTPayload {
 
 export function verifyRefreshToken(token: string): JWTPayload {
   try {
-    const refreshSecret = process.env.JWT_REFRESH_SECRET || 'your_refresh_secret_key';
-    return jwt.verify(token, refreshSecret) as JWTPayload;
+    return jwt.verify(token, requireSecret('JWT_REFRESH_SECRET')) as JWTPayload;
   } catch (error) {
     logger.warn('Refresh token verification failed', { error });
     throw new UnauthorizedError('Invalid or expired refresh token');
@@ -39,7 +43,7 @@ export function verifyRefreshToken(token: string): JWTPayload {
 
 export function authenticateToken(req: Request, _res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+  const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
     throw new UnauthorizedError('No token provided');
@@ -48,7 +52,7 @@ export function authenticateToken(req: Request, _res: Response, next: NextFuncti
   try {
     const payload = verifyToken(token);
     req.user = payload;
-    logger.debug('User authenticated', { userId: payload.userId, email: payload.email });
+    logger.debug('User authenticated', { userId: payload.userId });
     next();
   } catch (error) {
     next(error);
@@ -85,7 +89,7 @@ export function authorizeProviderOrg(req: Request, _res: Response, next: NextFun
     return next();
   }
 
-  if (req.user.providerOrgId !== requestedOrgId) {
+  if (req.user.role !== UserRole.ADMIN && req.user.providerOrgId !== requestedOrgId) {
     logger.warn('Provider org access denied', {
       userId: req.user.userId,
       userOrgId: req.user.providerOrgId,
@@ -95,4 +99,21 @@ export function authorizeProviderOrg(req: Request, _res: Response, next: NextFun
   }
 
   next();
+}
+
+export function assertAccountAccess(
+  user: JWTPayload | undefined,
+  accountId: string
+): void {
+  if (!user) {
+    throw new UnauthorizedError('User not authenticated');
+  }
+
+  if (user.role === UserRole.ADMIN) {
+    return;
+  }
+
+  if (!user.providerOrgId || user.providerOrgId !== accountId) {
+    throw new ForbiddenError('You do not have access to this account');
+  }
 }

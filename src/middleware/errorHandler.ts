@@ -1,14 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
-import { LocalFixError, ValidationError, NotFoundError, ConflictError, UnauthorizedError } from '../types';
-import { logger } from '../utils/logger';
+import { AppError } from '../utils/errors';
+import logger from '../utils/logger';
 
 export const errorHandler = (
   error: Error,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
-  // Log the error
   logger.error('Error handler caught error', {
     error: error.message,
     stack: error.stack,
@@ -16,8 +15,7 @@ export const errorHandler = (
     method: req.method,
   });
 
-  // Handle known LocalFix errors
-  if (error instanceof LocalFixError) {
+  if (error instanceof AppError) {
     return res.status(error.statusCode).json({
       success: false,
       error: {
@@ -28,7 +26,6 @@ export const errorHandler = (
     });
   }
 
-  // Handle unknown errors
   return res.status(500).json({
     success: false,
     error: {

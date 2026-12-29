@@ -40,7 +40,15 @@ export const dashboardService = {
     return response.data;
   },
 
-  async updateLead(id: string, data: Partial<{user_name: string, user_email: string, user_phone: string, project_summary: string}>): Promise<Lead> {
+  async updateLead(
+    id: string,
+    data: Partial<{
+      user_name: string;
+      user_email: string;
+      user_phone: string;
+      project_summary: string;
+    }>
+  ): Promise<Lead> {
     const response = await apiService.put<Lead>(`/leads/${id}`, data);
     return response.data;
   },

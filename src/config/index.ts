@@ -1,5 +1,4 @@
 import dotenv from 'dotenv';
-import path from 'path';
 
 // Load environment variables
 dotenv.config();
@@ -96,7 +95,7 @@ interface Config {
   };
 }
 
-const config: Config = {
+const baseConfig: Config = {
   server: {
     nodeEnv: process.env.NODE_ENV || 'development',
     port: parseInt(process.env.PORT || '3000', 10),
@@ -188,16 +187,25 @@ const config: Config = {
   },
 };
 
+const config = {
+  ...baseConfig,
+  port: baseConfig.server.port,
+  env: baseConfig.server.nodeEnv,
+  apiVersion: baseConfig.server.apiVersion,
+  database: {
+    ...baseConfig.database,
+    poolMin: baseConfig.database.pool.min,
+    poolMax: baseConfig.database.pool.max,
+  },
+};
+
 // Validation
 const validateConfig = (): void => {
-  const requiredFields = [
-    'database.url',
-    'redis.url',
-    'jwt.secret',
-  ];
-
   const warnings: string[] = [];
 
+  if (!config.database.url) warnings.push('DATABASE_URL');
+  if (!config.redis.url) warnings.push('REDIS_URL');
+  if (!config.jwt.secret) warnings.push('JWT_SECRET');
   if (!config.google.places.apiKey) warnings.push('GOOGLE_PLACES_API_KEY');
   if (!config.stripe.secretKey) warnings.push('STRIPE_SECRET_KEY');
   if (!config.aws.accessKeyId) warnings.push('AWS_ACCESS_KEY_ID');
@@ -205,7 +213,7 @@ const validateConfig = (): void => {
   if (!config.communications.twilio.accountSid) warnings.push('TWILIO_ACCOUNT_SID');
 
   if (warnings.length > 0) {
-    console.warn('Warning: The following API keys are not configured:', warnings.join(', '));
+    console.warn('Warning: The following configuration values are not set:', warnings.join(', '));
     console.warn('Some features may not work correctly without these configurations.');
   }
 };
@@ -213,3 +221,4 @@ const validateConfig = (): void => {
 validateConfig();
 
 export default config;
+export { config };

@@ -55,7 +55,7 @@ export const useUpdateLeadStatus = () => {
       }
       showToast(error.message || 'Failed to update lead status', 'error');
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['lead', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       showToast('Lead status updated successfully', 'success');
@@ -69,7 +69,7 @@ export const useDeclineLead = () => {
 
   return useMutation({
     mutationFn: (id: string) => leadsApi.decline(id),
-    onSuccess: (data, id) => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.removeQueries({ queryKey: ['lead', id] });
       showToast('Lead declined successfully', 'success');
@@ -96,9 +96,8 @@ export const useAddLeadNote = () => {
   const { showToast } = useToast();
 
   return useMutation({
-    mutationFn: ({ id, note }: { id: string; note: string }) =>
-      leadsApi.addNote(id, note),
-    onSuccess: (data, variables) => {
+    mutationFn: ({ id, note }: { id: string; note: string }) => leadsApi.addNote(id, note),
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['lead', variables.id, 'notes'] });
       queryClient.invalidateQueries({ queryKey: ['lead', variables.id] });
       showToast('Note added successfully', 'success');
@@ -114,9 +113,8 @@ export const useDisputeLead = () => {
   const { showToast } = useToast();
 
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      leadsApi.dispute(id, reason),
-    onSuccess: (data, variables) => {
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => leadsApi.dispute(id, reason),
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['lead', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       showToast('Dispute submitted successfully', 'success');

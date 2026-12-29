@@ -29,7 +29,11 @@ const InputContainer = styled.div`
   align-items: center;
 `;
 
-const StyledInput = styled.input<{ hasError: boolean; hasLeftIcon: boolean; hasRightIcon: boolean }>`
+const StyledInput = styled.input<{
+  hasError: boolean;
+  hasLeftIcon: boolean;
+  hasRightIcon: boolean;
+}>`
   width: 100%;
   padding: ${({ theme }) => theme.spacing[3]} ${({ theme }) => theme.spacing[4]};
   padding-left: ${({ hasLeftIcon, theme }) => (hasLeftIcon ? theme.spacing[10] : theme.spacing[4])};
@@ -85,17 +89,7 @@ const HelperText = styled.span<{ isError: boolean }>`
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    {
-      label,
-      error,
-      helperText,
-      leftIcon,
-      rightIcon,
-      fullWidth = false,
-      id,
-      className,
-      ...props
-    },
+    { label, error, helperText, leftIcon, rightIcon, fullWidth = false, id, className, ...props },
     ref
   ) => {
     const generatedId = useId();
@@ -113,7 +107,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             hasLeftIcon={!!leftIcon}
             hasRightIcon={!!rightIcon}
             aria-invalid={!!error}
-            aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
+            aria-describedby={
+              error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
+            }
             {...props}
           />
           {rightIcon && <IconWrapper position="right">{rightIcon}</IconWrapper>}

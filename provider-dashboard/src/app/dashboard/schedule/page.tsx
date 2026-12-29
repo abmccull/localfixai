@@ -106,9 +106,7 @@ export default function SchedulePage() {
         <CalendarGrid>
           <div />
           {days.map((day) => (
-            <DayHeader key={day.toString()}>
-              {format(day, 'EEE, MMM d')}
-            </DayHeader>
+            <DayHeader key={day.toString()}>{format(day, 'EEE, MMM d')}</DayHeader>
           ))}
 
           {hours.map((hour) => (

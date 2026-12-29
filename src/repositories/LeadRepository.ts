@@ -86,7 +86,7 @@ export class LeadRepository {
   /**
    * Update lead status
    */
-  async updateStatus(leadId: string, status: LeadStatus): Promise<boolean> {
+  async updateStatus(leadId: string, status: LeadStatus | string): Promise<boolean> {
     const query = `
       UPDATE lead
       SET status = $1, updated_at = NOW()

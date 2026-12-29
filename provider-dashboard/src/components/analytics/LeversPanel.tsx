@@ -43,18 +43,19 @@ const LeverCard = styled.div<{ status: 'good' | 'warning' | 'danger' }>`
   flex-direction: column;
   padding: ${({ theme }) => theme.spacing[5]};
   background-color: ${({ theme }) => theme.colors.white};
-  border: 2px solid ${({ theme, status }) => {
-    switch (status) {
-      case 'good':
-        return theme.colors.green[200];
-      case 'warning':
-        return theme.colors.yellow[200];
-      case 'danger':
-        return theme.colors.red[200];
-      default:
-        return theme.colors.neutral[200];
-    }
-  }};
+  border: 2px solid
+    ${({ theme, status }) => {
+      switch (status) {
+        case 'good':
+          return theme.colors.green[200];
+        case 'warning':
+          return theme.colors.yellow[200];
+        case 'danger':
+          return theme.colors.red[200];
+        default:
+          return theme.colors.neutral[200];
+      }
+    }};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   transition: all ${({ theme }) => theme.transitions.base};
 
@@ -159,12 +160,7 @@ const SkeletonContainer = styled(Container)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     animation: shimmer 1.5s infinite;
   }
 
@@ -203,7 +199,8 @@ const EmptyState = styled.div`
 const calculateProgress = (value: string | number, target: string | number): number => {
   // Simple parsing for numeric values
   const numValue = typeof value === 'string' ? parseFloat(value.replace(/[^0-9.]/g, '')) : value;
-  const numTarget = typeof target === 'string' ? parseFloat(target.replace(/[^0-9.]/g, '')) : target;
+  const numTarget =
+    typeof target === 'string' ? parseFloat(target.replace(/[^0-9.]/g, '')) : target;
 
   if (isNaN(numValue) || isNaN(numTarget) || numTarget === 0) {
     return 75; // Default percentage if parsing fails

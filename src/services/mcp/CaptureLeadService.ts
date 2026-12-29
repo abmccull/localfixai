@@ -157,7 +157,7 @@ export class CaptureLeadService {
 
     // Validate phone format (E.164 format preferred, but flexible)
     const phonePattern = /^\+?[1-9]\d{1,14}$/;
-    const cleanPhone = input.userPhone.replace(/[\s\-\(\)]/g, '');
+    const cleanPhone = input.userPhone.replace(/[\s\-()]/g, '');
     if (!phonePattern.test(cleanPhone)) {
       throw new ValidationError(
         'Invalid phone number format. Please use format: +1234567890 or (123) 456-7890'
@@ -203,30 +203,4 @@ export class CaptureLeadService {
     }
   }
 
-  /**
-   * Sanitize input to prevent XSS and injection attacks
-   */
-  private sanitizeInput(input: CaptureLeadInput): CaptureLeadInput {
-    return {
-      ...input,
-      userName: this.sanitizeString(input.userName),
-      userEmail: this.sanitizeString(input.userEmail),
-      userPhone: this.sanitizeString(input.userPhone),
-      projectSummary: input.projectSummary
-        ? this.sanitizeString(input.projectSummary)
-        : '',
-      category: this.sanitizeString(input.category),
-      zip: this.sanitizeString(input.zip),
-    };
-  }
-
-  /**
-   * Basic string sanitization
-   */
-  private sanitizeString(str: string): string {
-    return str
-      .trim()
-      .replace(/[<>]/g, '') // Remove potential HTML tags
-      .replace(/[\x00-\x1F\x7F]/g, ''); // Remove control characters
-  }
 }

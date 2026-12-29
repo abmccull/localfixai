@@ -96,17 +96,7 @@ const HelperText = styled.span<{ isError: boolean }>`
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
-    {
-      label,
-      error,
-      helperText,
-      options,
-      fullWidth = false,
-      placeholder,
-      id,
-      className,
-      ...props
-    },
+    { label, error, helperText, options, fullWidth = false, placeholder, id, className, ...props },
     ref
   ) => {
     const generatedId = useId();

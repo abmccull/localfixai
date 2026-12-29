@@ -363,10 +363,6 @@ export class S3StorageService {
     const timestamp = Date.now();
     const uuid = uuidv4();
     const extension = filename.split('.').pop();
-    const sanitizedFilename = filename
-      .replace(/[^a-zA-Z0-9.-]/g, '_')
-      .substring(0, 100);
-
     return `providers/${providerId}/${documentType}/${timestamp}-${uuid}.${extension}`;
   }
 

@@ -1,6 +1,6 @@
 import metricsService from '../../../src/services/metrics.service';
 import pool from '../../../src/config/database';
-import eventsService, { EventType } from '../../../src/services/events.service';
+import eventsService from '../../../src/services/events.service';
 
 // Mock dependencies
 jest.mock('../../../src/config/database', () => ({

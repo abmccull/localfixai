@@ -163,17 +163,14 @@ export default function AnalyticsPage() {
     refetchExceptions();
   };
 
-  const hasError =
-    scorecardError || funnelError || sourcesError || leversError || exceptionsError;
+  const hasError = scorecardError || funnelError || sourcesError || leversError || exceptionsError;
 
   return (
     <DashboardLayout pageTitle="Analytics">
       <PageHeader>
         <HeaderContent>
           <Title>Analytics Dashboard</Title>
-          <Subtitle>
-            Track your performance metrics and gain insights into your business
-          </Subtitle>
+          <Subtitle>Track your performance metrics and gain insights into your business</Subtitle>
         </HeaderContent>
         <Actions>
           <Button variant="secondary" onClick={handleRefresh}>
@@ -189,8 +186,7 @@ export default function AnalyticsPage() {
         <ErrorContainer>
           <ErrorTitle>Error Loading Analytics</ErrorTitle>
           <ErrorMessage>
-            There was a problem loading some analytics data. Please try refreshing the
-            page.
+            There was a problem loading some analytics data. Please try refreshing the page.
           </ErrorMessage>
           <RefreshButton variant="primary" size="sm" onClick={handleRefresh}>
             Retry
@@ -217,10 +213,7 @@ export default function AnalyticsPage() {
             <LeversPanel levers={leversData || []} isLoading={leversLoading} />
           </div>
           <div>
-            <ExceptionsList
-              exceptions={exceptionsData || []}
-              isLoading={exceptionsLoading}
-            />
+            <ExceptionsList exceptions={exceptionsData || []} isLoading={exceptionsLoading} />
           </div>
         </TwoColumnGrid>
       </ContentSection>

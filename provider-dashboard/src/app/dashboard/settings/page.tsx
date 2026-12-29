@@ -4,7 +4,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import styled from '@emotion/styled';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { Card, CardHeader, CardTitle, CardContent, Input, Button, Select } from '@/components/ui';
+import { Card, CardHeader, CardTitle, CardContent, Input, Button } from '@/components/ui';
 import { useProviderOrg, useUpdateProviderOrg } from '@/hooks/useDashboard';
 import { NotificationPreferencesFormData } from '@/types';
 
@@ -51,7 +51,11 @@ export default function SettingsPage() {
   const { data: providerOrg } = useProviderOrg();
   const updateProviderOrg = useUpdateProviderOrg();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<NotificationPreferencesFormData>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<NotificationPreferencesFormData>({
     defaultValues: {
       email: providerOrg?.notifySettings.email || true,
       sms: providerOrg?.notifySettings.sms || true,
@@ -90,7 +94,13 @@ export default function SettingsPage() {
                 placeholder="https://your-api.com/webhook"
                 fullWidth
                 helperText="Receive lead events via HTTP POST"
-                {...register('webhookUrl')}
+                error={errors.webhookUrl?.message}
+                {...register('webhookUrl', {
+                  validate: (value) =>
+                    !value ||
+                    /^https?:\/\/.+/i.test(value) ||
+                    'Webhook URL must start with http:// or https://',
+                })}
               />
 
               <FormActions>

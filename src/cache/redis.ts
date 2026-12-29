@@ -14,9 +14,13 @@ class RedisCache {
       password: config.redis.password,
       db: config.redis.db,
       retryStrategy: (times) => {
+        if (config.server.nodeEnv === 'test') {
+          return null;
+        }
         const delay = Math.min(times * 50, 2000);
         return delay;
       },
+      lazyConnect: config.server.nodeEnv === 'test',
     });
 
     this.client.on('connect', () => {

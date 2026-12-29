@@ -13,6 +13,7 @@ jest.mock('next/navigation', () => ({
     push: jest.fn(),
     replace: jest.fn(),
   }),
+  usePathname: () => '/dashboard',
 }));
 
 // Mock the toast
@@ -30,14 +31,17 @@ const createWrapper = () => {
     },
   });
 
-  return ({ children }: { children: React.ReactNode }) => (
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
+  Wrapper.displayName = 'QueryClientWrapper';
+  return Wrapper;
 };
 
 describe('useAuth Hook', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.clear();
   });
 
   it('returns user data when authenticated', async () => {
@@ -50,6 +54,7 @@ describe('useAuth Hook', () => {
       updatedAt: '2024-01-01',
     };
 
+    localStorage.setItem('accessToken', 'test-token');
     (authService.getCurrentUser as jest.Mock).mockResolvedValue(mockUser);
 
     const { result } = renderHook(() => useAuth(), {

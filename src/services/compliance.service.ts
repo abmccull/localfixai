@@ -1,10 +1,8 @@
 import logger from '../utils/logger';
 import { s3StorageService } from '../integrations/aws/s3.service';
-import { googlePlacesService } from '../integrations/google/places.service';
 import { emailService } from '../integrations/communications/email.service';
 import { ValidationError } from '../utils/errors';
-import { License, Insurance, ProviderOrg, ComplianceCheck, ProviderStatus } from '../types';
-import { DateTime } from 'luxon';
+import { License, Insurance, ComplianceCheck, ProviderStatus } from '../types';
 
 interface DocumentUpload {
   file: Buffer;
@@ -115,9 +113,9 @@ export class ComplianceService {
         metadata: {
           insurance_type: insuranceData.type,
           provider: insuranceData.provider,
-          policy_number: insuranceData.policy_number,
+          policy_number: insuranceData.policy_number || insuranceData.policyNumber || '',
           expiry_date: insuranceData.expiry.toISOString(),
-          coverage_amount: insuranceData.coverage_amount.toString(),
+          coverage_amount: String(insuranceData.coverage_amount ?? insuranceData.coverageAmount ?? 0),
         },
       });
 
@@ -150,9 +148,9 @@ export class ComplianceService {
   async verifyDocument(
     providerId: string,
     documentType: 'license' | 'insurance',
-    documentId: string,
+    _documentId: string,
     verified: boolean,
-    notes?: string
+    _notes?: string
   ): Promise<void> {
     const logContext = {
       service: 'ComplianceService',
@@ -194,20 +192,20 @@ export class ComplianceService {
       const expiringDocuments: any[] = [];
 
       const licenseCheck: ComplianceCheck = {
-        provider_id: providerId,
-        check_type: 'license',
+        providerId,
+        checkType: 'license',
         passed: true,
         details: 'License is valid and not expired',
-        checked_at: new Date(),
+        checkedAt: new Date(),
       };
       checks.push(licenseCheck);
 
       const insuranceCheck: ComplianceCheck = {
-        provider_id: providerId,
-        check_type: 'insurance',
+        providerId,
+        checkType: 'insurance',
         passed: true,
         details: 'Insurance is valid and not expired',
-        checked_at: new Date(),
+        checkedAt: new Date(),
       };
       checks.push(insuranceCheck);
 
@@ -248,11 +246,11 @@ export class ComplianceService {
 
     try {
       const check: ComplianceCheck = {
-        provider_id: providerId,
-        check_type: 'rating',
+        providerId,
+        checkType: 'rating',
         passed: true,
         details: 'Rating meets compliance requirements',
-        checked_at: new Date(),
+        checkedAt: new Date(),
       };
 
       logger.info({
@@ -281,8 +279,6 @@ export class ComplianceService {
     logger.info({ ...logContext, msg: 'Checking document expiry' });
 
     try {
-      const now = DateTime.now();
-
       const expiringDocuments: Array<{
         type: string;
         expiryDate: Date;

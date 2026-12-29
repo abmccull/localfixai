@@ -81,8 +81,8 @@ const ConversionRate = styled.span<{ rate: number }>`
     rate >= 50
       ? theme.colors.green[600]
       : rate >= 30
-      ? theme.colors.yellow[600]
-      : theme.colors.red[600]};
+        ? theme.colors.yellow[600]
+        : theme.colors.red[600]};
 `;
 
 const SkeletonContainer = styled(Container)`
@@ -96,12 +96,7 @@ const SkeletonContainer = styled(Container)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     animation: shimmer 1.5s infinite;
   }
 

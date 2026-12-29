@@ -9,8 +9,9 @@ export class AuthController {
   async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email, password, role, provider_org_id } = req.body;
+      const assignedRole = role === 'Dispatcher' || role === 'Tech' ? role : 'Owner';
 
-      const result = await authService.register(email, password, role, provider_org_id);
+      const result = await authService.register(email, password, assignedRole, provider_org_id);
 
       res.status(201).json({
         status: 'success',
@@ -38,6 +39,14 @@ export class AuthController {
 
   async initiateOAuth(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (process.env.OAUTH_ENABLED !== 'true') {
+        res.status(501).json({
+          status: 'error',
+          message: 'OAuth login is not enabled',
+        });
+        return;
+      }
+
       const result = await authService.initiateOAuthFlow();
 
       res.status(200).json({
@@ -51,6 +60,14 @@ export class AuthController {
 
   async oauthCallback(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (process.env.OAUTH_ENABLED !== 'true') {
+        res.status(501).json({
+          status: 'error',
+          message: 'OAuth login is not enabled',
+        });
+        return;
+      }
+
       const { code, state } = req.query;
 
       if (!code || !state) {
@@ -62,8 +79,6 @@ export class AuthController {
         state as string
       );
 
-      // In production, you might redirect to frontend with token as query param
-      // or set it in a secure cookie
       res.status(200).json({
         status: 'success',
         data: result,

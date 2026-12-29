@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import analyticsService from '../services/analyticsService';
 import logger from '../utils/logger';
 import { ValidationError, ForbiddenError } from '../utils/errors';
+import { assertAccountAccess } from '../middleware/auth';
 
 export class AnalyticsController {
   /**
@@ -19,9 +20,7 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       // Validate date formats if provided
       if (from_date && typeof from_date === 'string' && !this.isValidDate(from_date)) {
@@ -66,9 +65,7 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       // Validate group_by if provided
       if (group_by && !['day', 'geo', 'service'].includes(group_by as string)) {
@@ -123,9 +120,7 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       // Validate date formats if provided
       if (from_date && typeof from_date === 'string' && !this.isValidDate(from_date)) {
@@ -175,9 +170,7 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       const exceptions = await analyticsService.getExceptions(account_id);
 
@@ -217,9 +210,7 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       // Validate date formats if provided
       if (from_date && typeof from_date === 'string' && !this.isValidDate(from_date)) {
@@ -269,12 +260,10 @@ export class AnalyticsController {
       }
 
       // RBAC: Verify user has access to this account (only allow admins or owners)
-      if (req.user?.providerOrgId && req.user.providerOrgId !== account_id) {
-        throw new ForbiddenError('You do not have access to this account');
-      }
+      assertAccountAccess(req.user, account_id);
 
       // Additional role check - only owners and admins can clear cache
-      if (req.user?.role && !['Owner', 'Admin'].includes(req.user.role)) {
+      if (!req.user?.role || !['Owner', 'Admin'].includes(req.user.role)) {
         throw new ForbiddenError('Only account owners and admins can clear cache');
       }
 

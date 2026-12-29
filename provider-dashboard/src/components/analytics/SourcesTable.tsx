@@ -118,8 +118,8 @@ const ConversionRate = styled.div<{ rate: number }>`
     rate >= 50
       ? theme.colors.green[600]
       : rate >= 35
-      ? theme.colors.yellow[600]
-      : theme.colors.red[600]};
+        ? theme.colors.yellow[600]
+        : theme.colors.red[600]};
 `;
 
 const SparklineCell = styled.div`
@@ -138,12 +138,7 @@ const SkeletonContainer = styled(Container)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     animation: shimmer 1.5s infinite;
   }
 
@@ -270,38 +265,23 @@ export const SourcesTable: React.FC<SourcesTableProps> = ({ sources, isLoading }
             <tr>
               <Th sortable onClick={() => handleSort('source')}>
                 Source
-                <SortIndicator
-                  active={sortKey === 'source'}
-                  direction={sortDirection}
-                />
+                <SortIndicator active={sortKey === 'source'} direction={sortDirection} />
               </Th>
               <Th sortable onClick={() => handleSort('leads')}>
                 Leads
-                <SortIndicator
-                  active={sortKey === 'leads'}
-                  direction={sortDirection}
-                />
+                <SortIndicator active={sortKey === 'leads'} direction={sortDirection} />
               </Th>
               <Th sortable onClick={() => handleSort('conversions')}>
                 Conversions
-                <SortIndicator
-                  active={sortKey === 'conversions'}
-                  direction={sortDirection}
-                />
+                <SortIndicator active={sortKey === 'conversions'} direction={sortDirection} />
               </Th>
               <Th sortable onClick={() => handleSort('conversionRate')}>
                 Conv. Rate
-                <SortIndicator
-                  active={sortKey === 'conversionRate'}
-                  direction={sortDirection}
-                />
+                <SortIndicator active={sortKey === 'conversionRate'} direction={sortDirection} />
               </Th>
               <Th sortable onClick={() => handleSort('revenue')}>
                 Revenue
-                <SortIndicator
-                  active={sortKey === 'revenue'}
-                  direction={sortDirection}
-                />
+                <SortIndicator active={sortKey === 'revenue'} direction={sortDirection} />
               </Th>
               <Th>Trend</Th>
             </tr>
@@ -324,9 +304,7 @@ export const SourcesTable: React.FC<SourcesTableProps> = ({ sources, isLoading }
                   </ConversionRate>
                 </Td>
                 <Td>
-                  <NumericValue>
-                    ${source.revenue.toLocaleString()}
-                  </NumericValue>
+                  <NumericValue>${source.revenue.toLocaleString()}</NumericValue>
                 </Td>
                 <Td>
                   <SparklineCell>

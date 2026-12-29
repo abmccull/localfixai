@@ -56,18 +56,19 @@ const ExceptionCard = styled.div<{ type: 'warning' | 'error' | 'info' }>`
         return theme.colors.neutral[50];
     }
   }};
-  border-left: 4px solid ${({ theme, type }) => {
-    switch (type) {
-      case 'error':
-        return theme.colors.red[500];
-      case 'warning':
-        return theme.colors.yellow[500];
-      case 'info':
-        return theme.colors.primary[500];
-      default:
-        return theme.colors.neutral[500];
-    }
-  }};
+  border-left: 4px solid
+    ${({ theme, type }) => {
+      switch (type) {
+        case 'error':
+          return theme.colors.red[500];
+        case 'warning':
+          return theme.colors.yellow[500];
+        case 'info':
+          return theme.colors.primary[500];
+        default:
+          return theme.colors.neutral[500];
+      }
+    }};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   transition: all ${({ theme }) => theme.transitions.base};
 
@@ -180,12 +181,7 @@ const SkeletonContainer = styled(Container)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     animation: shimmer 1.5s infinite;
   }
 
@@ -300,9 +296,7 @@ export const ExceptionsListComponent: React.FC<ExceptionsListProps> = ({
       <ExceptionsList>
         {exceptions.map((exception) => (
           <ExceptionCard key={exception.id} type={exception.type}>
-            <IconContainer type={exception.type}>
-              {getExceptionIcon(exception.type)}
-            </IconContainer>
+            <IconContainer type={exception.type}>{getExceptionIcon(exception.type)}</IconContainer>
             <Content>
               <ExceptionHeader>
                 <ExceptionTitle>{exception.title}</ExceptionTitle>
@@ -316,7 +310,9 @@ export const ExceptionsListComponent: React.FC<ExceptionsListProps> = ({
               </ExceptionHeader>
               <Description>{exception.description}</Description>
               {exception.actionLabel && exception.actionUrl && (
-                <ActionButton onClick={() => exception.actionUrl && handleActionClick(exception.actionUrl)}>
+                <ActionButton
+                  onClick={() => exception.actionUrl && handleActionClick(exception.actionUrl)}
+                >
                   {exception.actionLabel}
                 </ActionButton>
               )}

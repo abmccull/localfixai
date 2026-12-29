@@ -1,4 +1,4 @@
-import { Pool, PoolClient } from 'pg';
+import { PoolClient } from 'pg';
 import pool from '../config/database';
 import logger from '../utils/logger';
 import { v4 as uuidv4 } from 'uuid';
@@ -432,7 +432,7 @@ class ETLService {
    * Qualify a single lead
    */
   private async qualifyLead(client: PoolClient, lead: any): Promise<QualificationResult> {
-    const { id, user_name, user_email, user_phone, category, zip, project_summary } = lead;
+    const { id, category, zip } = lead;
 
     // Spam detection
     const spamCheck = this.detectSpam(lead);

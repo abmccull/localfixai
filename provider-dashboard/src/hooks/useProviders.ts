@@ -44,7 +44,7 @@ export const useUpdateProvider = () => {
       }
       showToast(error.message || 'Failed to update provider', 'error');
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['provider', variables.id] });
       showToast('Provider updated successfully', 'success');
     },
@@ -69,7 +69,7 @@ export const useUpdateTerritories = () => {
   return useMutation({
     mutationFn: ({ id, territories }: { id: string; territories: string[] }) =>
       providersApi.updateTerritories(id, territories),
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['provider', variables.id, 'territories'] });
       queryClient.invalidateQueries({ queryKey: ['provider', variables.id] });
       showToast('Territories updated successfully', 'success');
@@ -98,7 +98,7 @@ export const useUploadDocument = () => {
   return useMutation({
     mutationFn: ({ id, file, type }: { id: string; file: File; type: 'license' | 'insurance' }) =>
       providersApi.uploadDocument(id, file, type),
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['provider', variables.id, 'documents'] });
       showToast('Document uploaded successfully', 'success');
     },
@@ -115,7 +115,7 @@ export const useDeleteDocument = () => {
   return useMutation({
     mutationFn: ({ providerId, documentId }: { providerId: string; documentId: string }) =>
       providersApi.deleteDocument(providerId, documentId),
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['provider', variables.providerId, 'documents'] });
       showToast('Document deleted successfully', 'success');
     },

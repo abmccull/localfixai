@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { Schema, ValidationError } from 'joi';
+import { Schema } from 'joi';
 import { eventSchemas, VALID_EVENT_TYPES } from '../schemas/events';
 import logger from '../utils/logger';
 
@@ -25,9 +25,7 @@ export const validateEventType = (
   const { event_type } = req.body;
 
   if (!event_type) {
-    logger.warn('Event validation failed: missing event_type', {
-      body: req.body,
-    });
+    logger.warn('Event validation failed: missing event_type');
 
     res.status(400).json({
       error: 'Validation failed',

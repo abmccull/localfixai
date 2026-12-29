@@ -3,7 +3,8 @@ export class AppError extends Error {
     public message: string,
     public statusCode: number = 500,
     public isOperational: boolean = true,
-    public code?: string
+    public code?: string,
+    public details?: unknown
   ) {
     super(message);
     this.name = this.constructor.name;
@@ -12,38 +13,38 @@ export class AppError extends Error {
 }
 
 export class ValidationError extends AppError {
-  constructor(message: string, code?: string) {
-    super(message, 400, true, code || 'VALIDATION_ERROR');
+  constructor(message: string, details?: unknown) {
+    super(message, 400, true, 'VALIDATION_ERROR', details);
   }
 }
 
 export class NotFoundError extends AppError {
-  constructor(message: string = 'Resource not found', code?: string) {
-    super(message, 404, true, code || 'NOT_FOUND');
+  constructor(message: string = 'Resource not found', details?: unknown) {
+    super(message, 404, true, 'NOT_FOUND', details);
   }
 }
 
 export class UnauthorizedError extends AppError {
-  constructor(message: string = 'Unauthorized', code?: string) {
-    super(message, 401, true, code || 'UNAUTHORIZED');
+  constructor(message: string = 'Unauthorized', details?: unknown) {
+    super(message, 401, true, 'UNAUTHORIZED', details);
   }
 }
 
 export class ForbiddenError extends AppError {
-  constructor(message: string = 'Forbidden', code?: string) {
-    super(message, 403, true, code || 'FORBIDDEN');
+  constructor(message: string = 'Forbidden', details?: unknown) {
+    super(message, 403, true, 'FORBIDDEN', details);
   }
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string = 'Resource conflict', code?: string) {
-    super(message, 409, true, code || 'CONFLICT');
+  constructor(message: string = 'Resource conflict', details?: unknown) {
+    super(message, 409, true, 'CONFLICT', details);
   }
 }
 
 export class RateLimitError extends AppError {
-  constructor(message: string = 'Rate limit exceeded', code?: string) {
-    super(message, 429, true, code || 'RATE_LIMIT_EXCEEDED');
+  constructor(message: string = 'Rate limit exceeded', details?: unknown) {
+    super(message, 429, true, 'RATE_LIMIT_EXCEEDED', details);
   }
 }
 
@@ -51,7 +52,7 @@ export class ExternalServiceError extends AppError {
   constructor(
     public service: string,
     message: string,
-    public originalError?: any
+    public originalError?: unknown
   ) {
     super(
       `External service error (${service}): ${message}`,
@@ -63,7 +64,7 @@ export class ExternalServiceError extends AppError {
 }
 
 export class DatabaseError extends AppError {
-  constructor(message: string, originalError?: any) {
+  constructor(message: string, originalError?: { stack?: string }) {
     super(`Database error: ${message}`, 500, false, 'DATABASE_ERROR');
     this.stack = originalError?.stack || this.stack;
   }

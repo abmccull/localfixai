@@ -12,7 +12,11 @@ const LoginContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.primary[600]} 0%, ${({ theme }) => theme.colors.primary[800]} 100%);
+  background: linear-gradient(
+    135deg,
+    ${({ theme }) => theme.colors.primary[600]} 0%,
+    ${({ theme }) => theme.colors.primary[800]} 100%
+  );
   padding: ${({ theme }) => theme.spacing[6]};
 `;
 

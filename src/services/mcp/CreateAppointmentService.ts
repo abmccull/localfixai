@@ -139,8 +139,7 @@ export class CreateAppointmentService {
       // Update appointment with ICS URL
       await this.appointmentRepo.setIcsUrl(appointment.id, icsUrl);
 
-      // TODO: Create Google Calendar event (requires OAuth tokens)
-      // await this.createProviderCalendarEvent(provider, appointment, lead);
+      // Calendar event creation requires stored OAuth tokens and is handled separately.
 
       // TODO: Send confirmation email/SMS to user and provider
       // await this.sendConfirmations(lead, appointment, provider);
@@ -301,49 +300,6 @@ export class CreateAppointmentService {
 
     const summary = (lead.projectSummary || '').toLowerCase();
     return emergencyKeywords.some((keyword) => summary.includes(keyword));
-  }
-
-  /**
-   * Create event in provider's Google Calendar
-   */
-  private async createProviderCalendarEvent(
-    provider: any,
-    appointment: any,
-    lead: any
-  ): Promise<void> {
-    if (provider.availability.integration !== 'google_calendar') {
-      return;
-    }
-
-    try {
-      // TODO: Retrieve OAuth tokens from secure storage
-      const tokens = {};
-
-      await this.calendarService.createEvent(
-        provider.availability.resourceId,
-        {
-          summary: `${lead.category} - ${lead.userName}`,
-          description: `Project: ${lead.projectSummary}\nPhone: ${lead.userPhone}\nEmail: ${lead.userEmail}`,
-          start: appointment.startTime.toISOString(),
-          end: appointment.endTime.toISOString(),
-          attendees: [lead.userEmail],
-          location: appointment.address,
-        },
-        tokens
-      );
-
-      logger.info('Calendar event created for provider', {
-        providerId: provider.id,
-        appointmentId: appointment.id,
-      });
-    } catch (error) {
-      logger.error('Error creating provider calendar event', {
-        providerId: provider.id,
-        appointmentId: appointment.id,
-        error,
-      });
-      // Don't throw - calendar creation is not critical to booking
-    }
   }
 
   /**

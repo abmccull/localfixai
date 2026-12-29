@@ -45,8 +45,18 @@ export const useUpdateLead = () => {
   const { showToast } = useToast();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<{user_name: string, user_email: string, user_phone: string, project_summary: string}> }) =>
-      dashboardService.updateLead(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<{
+        user_name: string;
+        user_email: string;
+        user_phone: string;
+        project_summary: string;
+      }>;
+    }) => dashboardService.updateLead(id, data),
     onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['leads'] });
       await queryClient.invalidateQueries({ queryKey: ['lead', variables.id] });

@@ -90,7 +90,7 @@ export class GooglePlacesSyncJob {
         if (newData.rating < 3.9) {
           complianceStatus = 'probation';
           await this.handleProbation(provider, newData);
-        } else if (newData.rating < 3.5 || newData.review_count < 20) {
+        } else if (newData.rating < 3.5 || (newData.review_count ?? 0) < 20) {
           complianceStatus = 'suspended';
           await this.handleSuspension(provider, newData, complianceCheck.reasons);
         } else {
@@ -107,7 +107,7 @@ export class GooglePlacesSyncJob {
         previousRating: previousData.rating,
         newRating: newData.rating,
         previousReviewCount: previousData.review_count,
-        newReviewCount: newData.review_count,
+        newReviewCount: newData.review_count ?? 0,
         complianceStatus,
       };
 

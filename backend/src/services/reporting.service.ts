@@ -1,8 +1,6 @@
-import { Pool } from 'pg';
 import pool from '../config/database';
 import logger from '../utils/logger';
 import metricsService from './metrics.service';
-import analyticsService, { TimeGranularity } from './analytics.service';
 
 /**
  * Report format options
