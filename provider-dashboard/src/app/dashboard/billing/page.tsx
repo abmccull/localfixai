@@ -88,7 +88,8 @@ export default function BillingPage() {
                     <Td>
                       {invoice.periodStart && !isNaN(new Date(invoice.periodStart).getTime())
                         ? format(new Date(invoice.periodStart), 'MMM dd')
-                        : 'N/A'} -{' '}
+                        : 'N/A'}{' '}
+                      -{' '}
                       {invoice.periodEnd && !isNaN(new Date(invoice.periodEnd).getTime())
                         ? format(new Date(invoice.periodEnd), 'MMM dd, yyyy')
                         : 'N/A'}

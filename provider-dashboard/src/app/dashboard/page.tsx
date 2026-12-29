@@ -15,7 +15,11 @@ const Grid = styled.div`
 `;
 
 const KPICard = styled(Card)`
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.white} 0%, ${({ theme }) => theme.colors.neutral[50]} 100%);
+  background: linear-gradient(
+    135deg,
+    ${({ theme }) => theme.colors.white} 0%,
+    ${({ theme }) => theme.colors.neutral[50]} 100%
+  );
 `;
 
 const KPIValue = styled.div`
@@ -201,7 +205,8 @@ export default function DashboardPage() {
                   <ActivityInfo>
                     <ActivityTitle>New Lead: {lead.category}</ActivityTitle>
                     <ActivityMeta>
-                      {lead.zip} · {lead.createdAt && !isNaN(new Date(lead.createdAt).getTime())
+                      {lead.zip} ·{' '}
+                      {lead.createdAt && !isNaN(new Date(lead.createdAt).getTime())
                         ? format(new Date(lead.createdAt), 'MMM dd, yyyy HH:mm')
                         : 'Date unavailable'}
                     </ActivityMeta>

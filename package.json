@@ -7,10 +7,12 @@
     "build": "tsc",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "start": "node dist/index.js",
-    "test": "jest --coverage",
+    "test": "jest --coverage=false",
     "test:watch": "jest --watch",
-    "migrate": "node dist/database/migrate.js",
-    "lint": "eslint src --ext .ts",
+    "test:coverage": "jest --coverage",
+    "typecheck": "tsc --noEmit",
+    "migrate": "psql \"$DATABASE_URL\" -f src/database/schema.sql",
+    "lint": "eslint src tests --ext .ts",
     "format": "prettier --write \"src/**/*.ts\"",
     "test:plankandgo": "npm test --prefix packages/plankandgo-mcp"
   },
@@ -74,5 +76,8 @@
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
+  },
+  "overrides": {
+    "tar": "8.2.3"
   }
 }

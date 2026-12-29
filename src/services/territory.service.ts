@@ -1,5 +1,5 @@
 import logger from '../utils/logger';
-import { ValidationError, NotFoundError } from '../utils/errors';
+import { NotFoundError } from '../utils/errors';
 import { Territory, ProviderOrg } from '../types';
 
 interface TerritoryAssignment {

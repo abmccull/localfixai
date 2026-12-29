@@ -1,7 +1,5 @@
 import React, { ReactNode, useEffect } from 'react';
 import styled from '@emotion/styled';
-import { Button } from './Button';
-
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -151,7 +149,12 @@ export const Modal: React.FC<ModalProps> = ({
             <ModalTitle id="modal-title">{title}</ModalTitle>
             <CloseButton onClick={onClose} aria-label="Close modal">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </CloseButton>
           </ModalHeader>

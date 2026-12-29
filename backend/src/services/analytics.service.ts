@@ -1,7 +1,6 @@
-import { Pool } from 'pg';
 import pool from '../config/database';
 import logger from '../utils/logger';
-import eventsService, { EventType } from './events.service';
+import { EventType } from './events.service';
 import metricsService from './metrics.service';
 import { RedisClientType } from 'redis';
 import redisClient from '../config/redis';

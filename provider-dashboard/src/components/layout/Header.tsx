@@ -3,8 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui';
-
 const HeaderContainer = styled.header`
   position: sticky;
   top: 0;
@@ -157,11 +155,13 @@ const DropdownItem = styled.button`
   }
 
   &:first-of-type {
-    border-radius: ${({ theme }) => theme.borderRadius.lg} ${({ theme }) => theme.borderRadius.lg} 0 0;
+    border-radius: ${({ theme }) => theme.borderRadius.lg} ${({ theme }) => theme.borderRadius.lg} 0
+      0;
   }
 
   &:last-of-type {
-    border-radius: 0 0 ${({ theme }) => theme.borderRadius.lg} ${({ theme }) => theme.borderRadius.lg};
+    border-radius: 0 0 ${({ theme }) => theme.borderRadius.lg}
+      ${({ theme }) => theme.borderRadius.lg};
   }
 `;
 
@@ -201,7 +201,12 @@ export const Header: React.FC<HeaderProps> = ({ pageTitle, onMenuClick }) => {
       <LeftSection>
         <MenuButton onClick={onMenuClick} aria-label="Toggle menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 6h16M4 12h16M4 18h16"
+            />
           </svg>
         </MenuButton>
         <Logo>LocalFix.ai</Logo>
@@ -217,16 +222,27 @@ export const Header: React.FC<HeaderProps> = ({ pageTitle, onMenuClick }) => {
               <UserRole>{user?.role}</UserRole>
             </UserInfo>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M4.5 6L8 9.5L11.5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <path
+                d="M4.5 6L8 9.5L11.5 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
             </svg>
           </UserButton>
 
           <Dropdown isOpen={isMenuOpen}>
             <DropdownItem onClick={() => setIsMenuOpen(false)}>Settings</DropdownItem>
-            <DropdownItem onClick={() => {
-              setIsMenuOpen(false);
-              logout();
-            }}>Sign Out</DropdownItem>
+            <DropdownItem
+              onClick={() => {
+                setIsMenuOpen(false);
+                logout();
+              }}
+            >
+              Sign Out
+            </DropdownItem>
           </Dropdown>
         </UserMenu>
       </RightSection>

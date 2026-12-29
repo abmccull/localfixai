@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tantml:query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { billingApi, InvoiceQueryParams } from '@/services';
 import { useToast } from '@/components/ui';
 

@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { generateCodeVerifier, generateCodeChallenge, generateState } from '../../src/utils/crypto';
 import { generateToken, verifyToken } from '../../src/middleware/auth';
 import { JWTPayload, UserRole } from '../../src/types';
@@ -71,7 +72,6 @@ describe('Authentication Utils', () => {
 
 describe('Password Hashing', () => {
   it('should hash passwords securely', async () => {
-    const bcrypt = require('bcryptjs');
     const password = 'TestPassword123!';
     const hash = await bcrypt.hash(password, 12);
 
@@ -81,7 +81,6 @@ describe('Password Hashing', () => {
   });
 
   it('should verify correct password', async () => {
-    const bcrypt = require('bcryptjs');
     const password = 'TestPassword123!';
     const hash = await bcrypt.hash(password, 12);
     const isValid = await bcrypt.compare(password, hash);
@@ -90,7 +89,6 @@ describe('Password Hashing', () => {
   });
 
   it('should reject incorrect password', async () => {
-    const bcrypt = require('bcryptjs');
     const password = 'TestPassword123!';
     const wrongPassword = 'WrongPassword456!';
     const hash = await bcrypt.hash(password, 12);

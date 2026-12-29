@@ -69,8 +69,18 @@ describe('Validation Schemas', () => {
       expect(() => validateSchema(registerSchema, data)).toThrow();
     });
 
+    it('should reject Admin self-registration', () => {
+      const data = {
+        email: 'test@example.com',
+        password: 'Password123!',
+        role: 'Admin',
+      };
+
+      expect(() => validateSchema(registerSchema, data)).toThrow();
+    });
+
     it('should accept valid roles', () => {
-      const roles = ['Owner', 'Admin', 'Dispatcher', 'Tech'];
+      const roles = ['Owner', 'Dispatcher', 'Tech'];
 
       roles.forEach((role) => {
         const data = {

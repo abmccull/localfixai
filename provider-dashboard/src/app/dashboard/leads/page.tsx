@@ -10,30 +10,19 @@ import { Lead, LeadStatus } from '@/types';
 import { format, formatDistanceToNow } from 'date-fns';
 import type { DropResult } from '@/components/DragDropWrapper';
 
-// Dynamically import all drag-drop components together
-const DragDropComponents = dynamic(
-  () => import('@/components/DragDropWrapper').then(mod => ({
-    default: () => null,
-    DragDropContext: mod.DragDropContext,
-    Droppable: mod.Droppable,
-    Draggable: mod.Draggable,
-  })),
-  { ssr: false, loading: () => <div>Loading...</div> }
-);
-
 // Import components from the dynamic module
 const DragDropContext = dynamic(
-  () => import('@/components/DragDropWrapper').then(mod => mod.DragDropContext),
+  () => import('@/components/DragDropWrapper').then((mod) => mod.DragDropContext),
   { ssr: false }
 );
 
 const Droppable = dynamic(
-  () => import('@/components/DragDropWrapper').then(mod => mod.Droppable),
+  () => import('@/components/DragDropWrapper').then((mod) => mod.Droppable),
   { ssr: false }
 );
 
 const Draggable = dynamic(
-  () => import('@/components/DragDropWrapper').then(mod => mod.Draggable),
+  () => import('@/components/DragDropWrapper').then((mod) => mod.Draggable),
   { ssr: false }
 );
 
@@ -66,37 +55,37 @@ const KanbanBoard = styled.div`
 // Status color mapping for visual differentiation
 const STATUS_COLORS: Record<LeadStatus, { bg: string; border: string; accent: string }> = {
   New: {
-    bg: '#EFF6FF',        // Light blue - urgency
+    bg: '#EFF6FF', // Light blue - urgency
     border: '#3B82F6',
     accent: '#1D4ED8',
   },
   Contacted: {
-    bg: '#F3E8FF',        // Light purple - engagement started
+    bg: '#F3E8FF', // Light purple - engagement started
     border: '#A855F7',
     accent: '#7C3AED',
   },
   Quoted: {
-    bg: '#FEF3C7',        // Light yellow - pending decision
+    bg: '#FEF3C7', // Light yellow - pending decision
     border: '#F59E0B',
     accent: '#D97706',
   },
   Scheduled: {
-    bg: '#DBEAFE',        // Sky blue - confirmed appointment
+    bg: '#DBEAFE', // Sky blue - confirmed appointment
     border: '#0EA5E9',
     accent: '#0284C7',
   },
   InProgress: {
-    bg: '#FFEDD5',        // Light orange - active work
+    bg: '#FFEDD5', // Light orange - active work
     border: '#F97316',
     accent: '#EA580C',
   },
   Completed: {
-    bg: '#D1FAE5',        // Light green - success
+    bg: '#D1FAE5', // Light green - success
     border: '#10B981',
     accent: '#059669',
   },
   Lost: {
-    bg: '#FEE2E2',        // Light red - did not convert
+    bg: '#FEE2E2', // Light red - did not convert
     border: '#EF4444',
     accent: '#DC2626',
   },
@@ -274,17 +263,6 @@ const ContactLink = styled.a`
   }
 `;
 
-const LeadProject = styled.div`
-  font-size: ${({ theme }) => theme.typography.fontSize.sm};
-  color: ${({ theme }) => theme.colors.neutral[600]};
-  margin-bottom: ${({ theme }) => theme.spacing[3]};
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-`;
-
 const LeadFooter = styled.div`
   display: flex;
   justify-content: space-between;
@@ -337,7 +315,15 @@ const DetailValue = styled.span`
   color: ${({ theme }) => theme.colors.neutral[900]};
 `;
 
-const LEAD_STATUSES: LeadStatus[] = ['New', 'Contacted', 'Quoted', 'Scheduled', 'InProgress', 'Completed', 'Lost'];
+const LEAD_STATUSES: LeadStatus[] = [
+  'New',
+  'Contacted',
+  'Quoted',
+  'Scheduled',
+  'InProgress',
+  'Completed',
+  'Lost',
+];
 
 // Display labels for better readability (with spaces)
 const STATUS_LABELS: Record<LeadStatus, string> = {
@@ -490,155 +476,162 @@ export default function LeadsPage() {
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
           <KanbanBoard>
-          {LEAD_STATUSES.map((status) => {
-            const leads = filterLeads(leadsData?.data || [], status);
-            return (
-              <Column key={status} status={status}>
-                <ColumnHeader status={status}>
-                  <ColumnTitle>{STATUS_LABELS[status]}</ColumnTitle>
-                  <ColumnCount>{leads.length}</ColumnCount>
-                </ColumnHeader>
+            {LEAD_STATUSES.map((status) => {
+              const leads = filterLeads(leadsData?.data || [], status);
+              return (
+                <Column key={status} status={status}>
+                  <ColumnHeader status={status}>
+                    <ColumnTitle>{STATUS_LABELS[status]}</ColumnTitle>
+                    <ColumnCount>{leads.length}</ColumnCount>
+                  </ColumnHeader>
 
-                <Droppable droppableId={status}>
-                  {(provided) => (
-                    <ColumnContent
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      status={status}
-                    >
-                      {leads.map((lead, index) => (
-                        <Draggable key={lead.id} draggableId={lead.id} index={index}>
-                          {(provided) => (
-                            <LeadCard
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              onClick={(e) => handleLeadClick(e, lead.id)}
-                            >
-                              <LeadHeader>
-                                <LeadHeaderLeft>
-                                  <LeadName>{lead.userName || 'Name not provided'}</LeadName>
-                                  <LeadCategory>{lead.category}</LeadCategory>
-                                  {isUrgent(lead) && <LeadBadge urgent>URGENT</LeadBadge>}
-                                </LeadHeaderLeft>
-                                <LeadHeaderRight>
-                                  <IconButton
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedLeadId(lead.id);
-                                    }}
-                                    title="View details"
-                                  >
-                                    <svg
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth={2}
+                  <Droppable droppableId={status}>
+                    {(provided) => (
+                      <ColumnContent
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        status={status}
+                      >
+                        {leads.map((lead, index) => (
+                          <Draggable key={lead.id} draggableId={lead.id} index={index}>
+                            {(provided) => (
+                              <LeadCard
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                onClick={(e) => handleLeadClick(e, lead.id)}
+                              >
+                                <LeadHeader>
+                                  <LeadHeaderLeft>
+                                    <LeadName>{lead.userName || 'Name not provided'}</LeadName>
+                                    <LeadCategory>{lead.category}</LeadCategory>
+                                    {isUrgent(lead) && <LeadBadge urgent>URGENT</LeadBadge>}
+                                  </LeadHeaderLeft>
+                                  <LeadHeaderRight>
+                                    <IconButton
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedLeadId(lead.id);
+                                      }}
+                                      title="View details"
                                     >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                      />
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                      />
-                                    </svg>
-                                  </IconButton>
-                                  <IconButton
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedLeadId(lead.id);
-                                    }}
-                                    title="Edit lead"
-                                  >
-                                    <svg
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth={2}
+                                      <svg
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                        />
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                    <IconButton
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedLeadId(lead.id);
+                                      }}
+                                      title="Edit lead"
                                     >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                                      />
-                                    </svg>
-                                  </IconButton>
-                                </LeadHeaderRight>
-                              </LeadHeader>
+                                      <svg
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                  </LeadHeaderRight>
+                                </LeadHeader>
 
-                              <LeadContacts>
-                                {lead.userPhone && (
-                                  <ContactLink
-                                    href={`tel:${lead.userPhone}`}
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <svg
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth={2}
+                                <LeadContacts>
+                                  {lead.userPhone && (
+                                    <ContactLink
+                                      href={`tel:${lead.userPhone}`}
+                                      onClick={(e) => e.stopPropagation()}
                                     >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                      />
-                                    </svg>
-                                    {lead.userPhone}
-                                  </ContactLink>
-                                )}
-                                {lead.userEmail && (
-                                  <ContactLink
-                                    href={`mailto:${lead.userEmail}`}
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <svg
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth={2}
+                                      <svg
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                        />
+                                      </svg>
+                                      {lead.userPhone}
+                                    </ContactLink>
+                                  )}
+                                  {lead.userEmail && (
+                                    <ContactLink
+                                      href={`mailto:${lead.userEmail}`}
+                                      onClick={(e) => e.stopPropagation()}
                                     >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                      />
-                                    </svg>
-                                    {lead.userEmail}
-                                  </ContactLink>
-                                )}
-                              </LeadContacts>
+                                      <svg
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                        />
+                                      </svg>
+                                      {lead.userEmail}
+                                    </ContactLink>
+                                  )}
+                                </LeadContacts>
 
-                              <LeadFooter>
-                                <LeadTime>
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                    />
-                                  </svg>
-                                  {getLeadAge(lead)}
-                                </LeadTime>
-                                <LeadBadge>{lead.zip}</LeadBadge>
-                              </LeadFooter>
-                            </LeadCard>
-                          )}
-                        </Draggable>
-                      ))}
-                      {provided.placeholder}
-                    </ColumnContent>
-                  )}
-                </Droppable>
-              </Column>
-            );
-          })}
-        </KanbanBoard>
-      </DragDropContext>
+                                <LeadFooter>
+                                  <LeadTime>
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                      />
+                                    </svg>
+                                    {getLeadAge(lead)}
+                                  </LeadTime>
+                                  <LeadBadge>{lead.zip}</LeadBadge>
+                                </LeadFooter>
+                              </LeadCard>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </ColumnContent>
+                    )}
+                  </Droppable>
+                </Column>
+              );
+            })}
+          </KanbanBoard>
+        </DragDropContext>
       )}
 
       <Modal
@@ -653,17 +646,20 @@ export default function LeadsPage() {
           <>
             {isEditing ? (
               <>
-                <Button variant="secondary" onClick={() => {
-                  setIsEditing(false);
-                  if (selectedLead) {
-                    setEditForm({
-                      user_name: selectedLead.userName || '',
-                      user_email: selectedLead.userEmail || '',
-                      user_phone: selectedLead.userPhone || '',
-                      project_summary: selectedLead.projectSummary || '',
-                    });
-                  }
-                }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setIsEditing(false);
+                    if (selectedLead) {
+                      setEditForm({
+                        user_name: selectedLead.userName || '',
+                        user_email: selectedLead.userEmail || '',
+                        user_phone: selectedLead.userPhone || '',
+                        project_summary: selectedLead.projectSummary || '',
+                      });
+                    }
+                  }}
+                >
                   Cancel
                 </Button>
                 <Button variant="primary" onClick={handleSaveEdits}>
@@ -672,10 +668,13 @@ export default function LeadsPage() {
               </>
             ) : (
               <>
-                <Button variant="secondary" onClick={() => {
-                  setSelectedLeadId(null);
-                  setIsEditing(false);
-                }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSelectedLeadId(null);
+                    setIsEditing(false);
+                  }}
+                >
                   Close
                 </Button>
                 <Button variant="primary" onClick={() => setIsEditing(true)}>
@@ -701,7 +700,7 @@ export default function LeadsPage() {
               {isEditing ? (
                 <Input
                   value={editForm.user_name}
-                  onChange={(e) => setEditForm({...editForm, user_name: e.target.value})}
+                  onChange={(e) => setEditForm({ ...editForm, user_name: e.target.value })}
                   placeholder="Customer name"
                   fullWidth
                 />
@@ -715,7 +714,7 @@ export default function LeadsPage() {
                 <Input
                   type="email"
                   value={editForm.user_email}
-                  onChange={(e) => setEditForm({...editForm, user_email: e.target.value})}
+                  onChange={(e) => setEditForm({ ...editForm, user_email: e.target.value })}
                   placeholder="customer@example.com"
                   fullWidth
                 />
@@ -729,7 +728,7 @@ export default function LeadsPage() {
                 <Input
                   type="tel"
                   value={editForm.user_phone}
-                  onChange={(e) => setEditForm({...editForm, user_phone: e.target.value})}
+                  onChange={(e) => setEditForm({ ...editForm, user_phone: e.target.value })}
                   placeholder="+1234567890"
                   fullWidth
                 />
@@ -742,7 +741,7 @@ export default function LeadsPage() {
               {isEditing ? (
                 <Input
                   value={editForm.project_summary}
-                  onChange={(e) => setEditForm({...editForm, project_summary: e.target.value})}
+                  onChange={(e) => setEditForm({ ...editForm, project_summary: e.target.value })}
                   placeholder="Project description"
                   fullWidth
                 />
@@ -761,7 +760,10 @@ export default function LeadsPage() {
             <DetailRow>
               <DetailLabel>Change Status:</DetailLabel>
               <Select
-                options={LEAD_STATUSES.map((status) => ({ value: status, label: STATUS_LABELS[status] }))}
+                options={LEAD_STATUSES.map((status) => ({
+                  value: status,
+                  label: STATUS_LABELS[status],
+                }))}
                 value={selectedLead.status}
                 onChange={(e) => handleStatusChange(selectedLead.id, e.target.value)}
                 fullWidth

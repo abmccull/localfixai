@@ -30,6 +30,7 @@
       "@/middleware/*": ["./src/middleware/*"]
     },
     "forceConsistentCasingInFileNames": true,
+    "types": ["jest", "@testing-library/jest-dom", "node"],
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,

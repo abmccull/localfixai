@@ -1,7 +1,7 @@
 import { google } from 'googleapis';
 import { config } from '../config';
 import { logger } from '../utils/logger';
-import { FreeBusyRequest, FreeBusyResponse, TimeSlot } from '../types';
+import { TimeSlot } from '../types';
 import { addMinutes, parseISO, format } from 'date-fns';
 
 export class GoogleCalendarService {
@@ -36,17 +36,17 @@ export class GoogleCalendarService {
     const calendar = google.calendar({ version: 'v3', auth: this.oauth2Client });
 
     try {
-      const request: FreeBusyRequest = {
-        timeMin,
-        timeMax,
-        items: [{ id: calendarId }],
-      };
-
       const response = await calendar.freebusy.query({
-        requestBody: request,
+        requestBody: {
+          timeMin,
+          timeMax,
+          items: [{ id: calendarId }],
+        },
       });
 
-      const busySlots = response.data.calendars?.[calendarId]?.busy || [];
+      const busySlots = (response.data.calendars?.[calendarId]?.busy || [])
+        .filter((slot): slot is { start: string; end: string } => Boolean(slot.start && slot.end))
+        .map((slot) => ({ start: slot.start, end: slot.end }));
 
       logger.debug('Retrieved FreeBusy data', {
         calendarId,

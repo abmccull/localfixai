@@ -31,12 +31,6 @@ interface CreateInvoiceItemParams {
   metadata?: Record<string, string>;
 }
 
-interface DisputeParams {
-  leadId: string;
-  reason: string;
-  amount: number;
-}
-
 export class StripeBillingService {
   private stripe: Stripe;
   private circuitBreaker: CircuitBreaker;
@@ -354,7 +348,7 @@ export class StripeBillingService {
     }
   }
 
-  async getUpcomingInvoice(customerId: string): Promise<Stripe.Invoice> {
+  async getUpcomingInvoice(customerId: string): Promise<Stripe.Response<Stripe.UpcomingInvoice>> {
     const logContext = {
       service: 'Stripe',
       method: 'getUpcomingInvoice',

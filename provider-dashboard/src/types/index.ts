@@ -5,9 +5,12 @@ export interface User {
   id: string;
   email: string;
   role: UserRole;
-  providerOrgId: string;
-  createdAt: string;
-  updatedAt: string;
+  providerOrgId?: string;
+  provider_org_id?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Session {
@@ -97,13 +100,7 @@ export interface Territory {
 
 // Lead Types
 export type LeadStatus =
-  | 'New'
-  | 'Contacted'
-  | 'Quoted'
-  | 'Scheduled'
-  | 'InProgress'
-  | 'Completed'
-  | 'Lost';
+  'New' | 'Contacted' | 'Quoted' | 'Scheduled' | 'InProgress' | 'Completed' | 'Lost';
 
 export type DisputeStatus = 'None' | 'Pending' | 'Resolved' | 'Rejected';
 

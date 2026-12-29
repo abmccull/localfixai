@@ -1,8 +1,15 @@
 import { GooglePlacesService } from '../../src/integrations/google/places.service';
-import { ExternalServiceError, ValidationError } from '../../src/utils/errors';
 
-jest.mock('@google/maps');
+jest.mock('@google/maps', () => ({
+  Client: jest.fn().mockImplementation(() => ({
+    placesNearby: jest.fn(),
+    textSearch: jest.fn(),
+    placeDetails: jest.fn(),
+    findPlace: jest.fn(),
+  })),
+}));
 jest.mock('../../src/config', () => ({
+  __esModule: true,
   default: {
     google: {
       places: {

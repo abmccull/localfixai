@@ -5,14 +5,39 @@
 
 import request from 'supertest';
 import app from '../../src/app';
-import eventsService, { EventType } from '../../src/services/events.service';
+import pool from '../../src/config/database';
+import eventsService from '../../src/services/events.service';
 import metricsService from '../../src/services/metrics.service';
 import analyticsService from '../../src/services/analytics.service';
 
 // Mock dependencies
-jest.mock('../../src/config/database');
-jest.mock('../../src/config/redis');
-jest.mock('../../src/utils/logger');
+jest.mock('../../src/config/database', () => ({
+  __esModule: true,
+  default: {
+    query: jest.fn(),
+    connect: jest.fn(),
+    close: jest.fn(),
+  },
+}));
+jest.mock('../../src/config/redis', () => ({
+  __esModule: true,
+  default: {
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn(),
+    setEx: jest.fn(),
+    del: jest.fn(),
+    close: jest.fn(),
+  },
+}));
+jest.mock('../../src/utils/logger', () => ({
+  __esModule: true,
+  default: {
+    info: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    warn: jest.fn(),
+  },
+}));
 
 describe('Analytics Integration Tests', () => {
   const mockProviderId = 'provider-integration-test';
@@ -21,6 +46,24 @@ describe('Analytics Integration Tests', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (pool.query as jest.Mock).mockImplementation(async (sql: string, params?: unknown[]) => {
+      if (typeof sql === 'string' && sql.includes('INSERT INTO analytics_events')) {
+        return { rows: [{ id: 'event-integration' }], rowCount: 1 };
+      }
+
+      if (typeof sql === 'string' && sql.includes('COUNT(*)')) {
+        const eventType = String(params?.[0] ?? '');
+        const counts: Record<string, string> = {
+          provider_impression: '100',
+          card_click: '45',
+          slot_selected: '100',
+          booking_created: '87',
+        };
+        return { rows: [{ count: counts[eventType] || '1' }], rowCount: 1 };
+      }
+
+      return { rows: [{ id: 'event-integration', count: '1' }], rowCount: 1 };
+    });
   });
 
   describe('Event Tracking to Metrics Pipeline', () => {
@@ -99,59 +142,26 @@ describe('Analytics Integration Tests', () => {
   });
 
   describe('Analytics API Endpoints', () => {
-    it('should retrieve provider overview via API', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
+    it('rejects unauthenticated scorecard requests', async () => {
       const response = await request(app)
-        .get(`/api/v1/analytics/provider/${mockProviderId}/overview`)
-        .query({ startDate, endDate });
+        .get('/api/v1/analytics/scorecard')
+        .query({ account_id: mockProviderId });
 
-      expect([200, 500]).toContain(response.status); // May fail if DB not connected
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body).toHaveProperty('data');
-        expect(response.body.data).toHaveProperty('providerId');
-        expect(response.body.data).toHaveProperty('metrics');
-      }
+      expect(response.status).toBe(401);
     });
 
-    it('should retrieve impression trends via API', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
+    it('rejects event ingestion without an API key', async () => {
       const response = await request(app)
-        .get(`/api/v1/analytics/provider/${mockProviderId}/impressions`)
-        .query({ startDate, endDate, granularity: 'day' });
+        .post('/api/v1/ingest/events')
+        .send({ event_type: 'provider_impression' });
 
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body.data).toHaveProperty('providerId');
-        expect(response.body.data).toHaveProperty('data');
-        expect(Array.isArray(response.body.data.data)).toBe(true);
-      }
+      expect(response.status).toBe(401);
     });
 
-    it('should validate date parameters', async () => {
-      const response = await request(app)
-        .get(`/api/v1/analytics/provider/${mockProviderId}/overview`);
-
-      expect(response.status).toBe(400);
-      expect(response.body).toHaveProperty('success', false);
-      expect(response.body.error).toContain('required');
-    });
-
-    it('should validate granularity parameter', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
-      const response = await request(app)
-        .get(`/api/v1/analytics/provider/${mockProviderId}/impressions`)
-        .query({ startDate, endDate, granularity: 'invalid' });
-
-      expect(response.status).toBe(400);
-      expect(response.body).toHaveProperty('success', false);
+    it('returns API health without authentication', async () => {
+      const response = await request(app).get('/api/v1/health');
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('status', 'healthy');
     });
   });
 
@@ -233,80 +243,13 @@ describe('Analytics Integration Tests', () => {
     });
   });
 
-  describe('Report Generation', () => {
-    it('should generate provider performance report in JSON format', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
+  describe('Authenticated analytics routes', () => {
+    it('rejects cache clears without a token', async () => {
       const response = await request(app)
-        .get(`/api/v1/analytics/reports/provider/${mockProviderId}`)
-        .query({ startDate, endDate, format: 'json' });
+        .post('/api/v1/analytics/cache/clear')
+        .send({ account_id: mockProviderId });
 
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body.data).toHaveProperty('providerId');
-        expect(response.body.data).toHaveProperty('summary');
-        expect(response.body.data).toHaveProperty('dailyMetrics');
-      }
-    });
-
-    it('should generate provider performance report in CSV format', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
-      const response = await request(app)
-        .get(`/api/v1/analytics/reports/provider/${mockProviderId}`)
-        .query({ startDate, endDate, format: 'csv' });
-
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.headers['content-type']).toContain('text/csv');
-        expect(response.headers['content-disposition']).toContain('attachment');
-      }
-    });
-  });
-
-  describe('System Health Monitoring', () => {
-    it('should retrieve system health metrics', async () => {
-      const response = await request(app)
-        .get('/api/v1/analytics/system/health');
-
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body.data).toHaveProperty('timestamp');
-        expect(response.body.data).toHaveProperty('platform');
-      }
-    });
-
-    it('should retrieve platform-wide metrics', async () => {
-      const startDate = new Date('2025-01-01').toISOString();
-      const endDate = new Date('2025-01-31').toISOString();
-
-      const response = await request(app)
-        .get('/api/v1/analytics/system/metrics')
-        .query({ startDate, endDate });
-
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body.data).toHaveProperty('totalImpressions');
-        expect(response.body.data).toHaveProperty('platformCTR');
-      }
-    });
-  });
-
-  describe('Cache Management', () => {
-    it('should clear provider cache successfully', async () => {
-      const response = await request(app)
-        .post(`/api/v1/analytics/cache/clear/${mockProviderId}`);
-
-      expect([200, 500]).toContain(response.status);
-      if (response.status === 200) {
-        expect(response.body).toHaveProperty('success', true);
-        expect(response.body.message).toContain('cleared');
-      }
+      expect(response.status).toBe(401);
     });
   });
 });

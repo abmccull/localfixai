@@ -66,7 +66,7 @@ export const registerSchema = Joi.object({
         'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
     }),
   provider_org_id: Joi.string().uuid().optional(),
-  role: Joi.string().valid('Owner', 'Admin', 'Dispatcher', 'Tech').required(),
+  role: Joi.string().valid('Owner', 'Dispatcher', 'Tech').optional(),
 });
 
 export const findProsSchema = Joi.object({

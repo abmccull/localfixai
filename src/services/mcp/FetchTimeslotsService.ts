@@ -34,7 +34,7 @@ export class FetchTimeslotsService {
       // Validate input
       this.validateInput(input);
 
-      const { providerId, startDate, days, visitType, zip } = input;
+      const { providerId, startDate, days } = input;
 
       // Check if provider exists and is eligible
       const provider = await this.providerRepo.findById(providerId);
@@ -51,7 +51,6 @@ export class FetchTimeslotsService {
       }
 
       // Check cache first
-      const cacheKey = `${providerId}:${startDate}`;
       const cached = await cache.getTimeslots(providerId, startDate);
       if (cached) {
         logger.info('Returning cached timeslots', {
@@ -125,12 +124,14 @@ export class FetchTimeslotsService {
       await cache.cacheTimeslots(
         providerId,
         startDate,
-        slots.map((s) => ({
-          slotId: s.slotId,
-          providerId,
-          startTime: s.startTime,
-          endTime: s.endTime,
-        }))
+        slots
+          .filter((s) => s.slotId && s.startTime && s.endTime)
+          .map((s) => ({
+            slotId: s.slotId as string,
+            providerId,
+            startTime: s.startTime as string,
+            endTime: s.endTime as string,
+          }))
       );
 
       logger.info('fetch_timeslots completed successfully', {

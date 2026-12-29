@@ -6,25 +6,9 @@ import { withRetry, CircuitBreaker } from '../../utils/retry';
 import { ExternalServiceError, ValidationError } from '../../utils/errors';
 import { DateTime } from 'luxon';
 
-interface FreeBusyQuery {
-  timeMin: Date;
-  timeMax: Date;
-  timeZone: string;
-  items: Array<{ id: string }>;
-}
-
 interface FreeBusyPeriod {
   start: string;
   end: string;
-}
-
-interface FreeBusyResult {
-  calendarId: string;
-  busy: FreeBusyPeriod[];
-  errors?: Array<{
-    domain: string;
-    reason: string;
-  }>;
 }
 
 interface TimeSlot {
@@ -208,7 +192,12 @@ export class GoogleCalendarService {
               });
               result.set(calendarId, []);
             } else {
-              result.set(calendarId, calendarData?.busy || []);
+              result.set(
+                calendarId,
+                (calendarData?.busy || [])
+                  .filter((period): period is FreeBusyPeriod => Boolean(period.start && period.end))
+                  .map((period) => ({ start: period.start as string, end: period.end as string }))
+              );
             }
           }
 

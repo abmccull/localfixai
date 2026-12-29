@@ -6,8 +6,6 @@ import { config } from './config';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler } from './middleware/errorHandler';
 import routes from './routes';
-import { logger } from './utils/logger';
-
 export const createApp = (): Application => {
   const app = express();
 
@@ -44,7 +42,7 @@ export const createApp = (): Application => {
   app.use(`/api/${config.apiVersion}`, routes);
 
   // Root route
-  app.get('/', (req, res) => {
+  app.get('/', (_req, res) => {
     res.json({
       name: 'LocalFix.ai MCP Server',
       version: '1.0.0',

@@ -1,4 +1,3 @@
-import { Pool } from 'pg';
 import pool from '../config/database';
 import logger from '../utils/logger';
 import eventsService, { EventType } from './events.service';

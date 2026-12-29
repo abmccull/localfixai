@@ -181,7 +181,7 @@ export function sanitizeString(str: string): string {
   return str
     .trim()
     .replace(/[<>]/g, '') // Remove potential HTML tags
-    .replace(/[\x00-\x1F\x7F]/g, '') // Remove control characters
+    .replace(/[\u0000-\u001F\u007F]/g, '') // Remove control characters
     .replace(/javascript:/gi, '') // Remove javascript: protocol
     .replace(/on\w+\s*=/gi, ''); // Remove event handlers
 }

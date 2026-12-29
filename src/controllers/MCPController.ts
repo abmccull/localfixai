@@ -3,8 +3,6 @@ import { FindProsService } from '../services/mcp/FindProsService';
 import { FetchTimeslotsService } from '../services/mcp/FetchTimeslotsService';
 import { CaptureLeadService } from '../services/mcp/CaptureLeadService';
 import { CreateAppointmentService } from '../services/mcp/CreateAppointmentService';
-import { logger } from '../utils/logger';
-import { LocalFixError } from '../types';
 
 export class MCPController {
   private findProsService: FindProsService;
@@ -45,6 +43,7 @@ export class MCPController {
     } catch (error) {
       next(error);
     }
+    return;
   }
 
   /**
@@ -77,6 +76,7 @@ export class MCPController {
     } catch (error) {
       next(error);
     }
+    return;
   }
 
   /**
@@ -114,6 +114,7 @@ export class MCPController {
     } catch (error) {
       next(error);
     }
+    return;
   }
 
   /**
@@ -139,6 +140,7 @@ export class MCPController {
     } catch (error) {
       next(error);
     }
+    return;
   }
 
   /**
@@ -159,13 +161,14 @@ export class MCPController {
     } catch (error) {
       next(error);
     }
+    return;
   }
 
   /**
    * GET /api/v1/health
    * Health check endpoint
    */
-  async healthCheck(req: Request, res: Response) {
+  async healthCheck(_req: Request, res: Response) {
     return res.status(200).json({
       status: 'healthy',
       timestamp: new Date().toISOString(),

@@ -46,12 +46,11 @@ const PresetButton = styled.button<{ isActive: boolean }>`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  border: 1px solid ${({ theme, isActive }) =>
-    isActive ? theme.colors.primary[600] : theme.colors.neutral[300]};
+  border: 1px solid
+    ${({ theme, isActive }) => (isActive ? theme.colors.primary[600] : theme.colors.neutral[300])};
   background-color: ${({ theme, isActive }) =>
     isActive ? theme.colors.primary[600] : theme.colors.white};
-  color: ${({ theme, isActive }) =>
-    isActive ? theme.colors.white : theme.colors.neutral[700]};
+  color: ${({ theme, isActive }) => (isActive ? theme.colors.white : theme.colors.neutral[700])};
   cursor: pointer;
   transition: all ${({ theme }) => theme.transitions.fast};
 
@@ -175,10 +174,7 @@ const presets: Preset[] = [
   },
 ];
 
-export const DateRangePicker: React.FC<DateRangePickerProps> = ({
-  value,
-  onChange,
-}) => {
+export const DateRangePicker: React.FC<DateRangePickerProps> = ({ value, onChange }) => {
   const [activePreset, setActivePreset] = useState<PresetKey | null>('28d');
 
   const handlePresetClick = (preset: Preset) => {
@@ -235,9 +231,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
   };
 
-  const handleCompareStartDateChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleCompareStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange({
       ...value,
       compareStartDate: e.target.value,

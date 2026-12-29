@@ -5,6 +5,7 @@ import { ValidationError, NotFoundError } from '../types';
 
 jest.mock('../repositories/LeadRepository');
 jest.mock('../repositories/ProviderRepository');
+jest.mock('../cache/redis');
 
 describe('CaptureLeadService', () => {
   let service: CaptureLeadService;
@@ -41,7 +42,7 @@ describe('CaptureLeadService', () => {
         licenses: [],
         insurance: [],
         googleData: { placeId: '123', rating: 4.5, reviewCount: 50, lastSync: new Date() },
-        availability: { integration: 'google_calendar', timeZone: 'America/Denver' },
+        availability: { integration: 'google_calendar' as const, timeZone: 'America/Denver' },
         capacity: { slotLengthMins: [30, 60], maxDailyEstimates: 10, buffers: { beforeMins: 15, afterMins: 15 } },
         billing: { plan: 'pay_per_lead', leadFee: 25 },
         notifySettings: { email: 'test@example.com' },
@@ -111,7 +112,7 @@ describe('CaptureLeadService', () => {
       await expect(
         service.execute({
           ...validInput,
-          userPhone: '123', // Too short
+          userPhone: 'not-a-phone',
         })
       ).rejects.toThrow(ValidationError);
     });

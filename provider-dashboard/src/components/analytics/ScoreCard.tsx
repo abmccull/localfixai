@@ -94,12 +94,7 @@ const SkeletonCard = styled(Card)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.5),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     animation: shimmer 1.5s infinite;
   }
 
@@ -166,9 +161,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ metrics, isLoading }) => {
           </CardHeader>
           <Value>{metric.value}</Value>
           <TrendContainer>
-            <Trend isPositive={metric.trend > 0}>
-              {Math.abs(metric.trend)}%
-            </Trend>
+            <Trend isPositive={metric.trend > 0}>{Math.abs(metric.trend)}%</Trend>
             <TrendLabel>{metric.trendLabel}</TrendLabel>
           </TrendContainer>
           {metric.sparklineData && metric.sparklineData.length > 0 && (

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import analyticsService, { TimeGranularity } from '../services/analytics.service';
 import metricsService from '../services/metrics.service';
-import reportingService, { ReportFormat, ReportType } from '../services/reporting.service';
+import reportingService, { ReportFormat } from '../services/reporting.service';
 import telemetryService from '../services/telemetry.service';
 import logger from '../utils/logger';
 
@@ -27,7 +27,7 @@ class AnalyticsController {
         return;
       }
 
-      const providerId = user.providerOrgId;
+      const _providerId = user.providerOrgId;
 
       // Use provided dates or default to last 30 days
       const endDate = req.query.endDate

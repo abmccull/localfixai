@@ -10,12 +10,15 @@ const redisOptions: RedisOptions = {
   password: process.env.REDIS_PASSWORD || undefined,
   db: parseInt(process.env.REDIS_DB || '0', 10),
   retryStrategy: (times: number) => {
+    if (process.env.NODE_ENV === 'test') {
+      return null;
+    }
     const delay = Math.min(times * 50, 2000);
     return delay;
   },
   maxRetriesPerRequest: 3,
   enableReadyCheck: true,
-  lazyConnect: false,
+  lazyConnect: process.env.NODE_ENV === 'test',
 };
 
 if (process.env.REDIS_TLS_ENABLED === 'true') {

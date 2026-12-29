@@ -1,4 +1,4 @@
-import { FindProsInput, FindProsOutput, ProviderCard } from '../../types';
+import { FindProsInput, FindProsOutput } from '../../types';
 import { ProviderRepository } from '../../repositories/ProviderRepository';
 import { cache } from '../../cache/redis';
 import { logger } from '../../utils/logger';
@@ -136,24 +136,4 @@ export class FindProsService {
     }
   }
 
-  /**
-   * Helper method to enrich provider data with additional metadata
-   */
-  private async enrichProviderData(
-    providers: ProviderCard[]
-  ): Promise<ProviderCard[]> {
-    return Promise.all(
-      providers.map(async (provider) => {
-        // Check eligibility and get detailed reason if needed
-        const eligibility = await this.providerRepo.checkEligibility(
-          provider.providerId
-        );
-
-        return {
-          ...provider,
-          // You could add additional metadata here if needed
-        };
-      })
-    );
-  }
 }
